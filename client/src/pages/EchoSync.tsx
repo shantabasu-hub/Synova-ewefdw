@@ -8,24 +8,26 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useSpeech, VoicePreset } from "@/hooks/use-speech";
 import { toast } from "@/hooks/use-toast";
+import { useTranslations } from "@/hooks/use-translations";
 import { cn } from "@/lib/utils";
 
 export default function EchoSync() {
   const { settings, setSettings, speak, isSpeaking, applyPreset } = useSpeech();
+  const { t } = useTranslations();
   const [previewText, setPreviewText] = useState("Hello! This is how I sound.");
 
   const PRESET_OPTIONS: { id: VoicePreset; label: string; icon: any; desc: string }[] = [
-    { id: 'natural', label: 'Natural', icon: Radio, desc: 'Balanced and clear' },
-    { id: 'cheerful', label: 'Cheerful', icon: Smile, desc: 'Bright and higher pitch' },
-    { id: 'serious', label: 'Deep & Serious', icon: Meh, desc: 'Lower pitch, slower pace' },
-    { id: 'empathetic', label: 'Empathetic', icon: Heart, desc: 'Soft and gentle' },
-    { id: 'energetic', label: 'Energetic', icon: Zap, desc: 'Fast and dynamic' },
+    { id: 'natural', label: t('echosync.natural'), icon: Radio, desc: 'Balanced and clear' },
+    { id: 'cheerful', label: t('echosync.cheerful'), icon: Smile, desc: 'Bright and higher pitch' },
+    { id: 'serious', label: t('echosync.serious'), icon: Meh, desc: 'Lower pitch, slower pace' },
+    { id: 'empathetic', label: t('echosync.empathetic'), icon: Heart, desc: 'Soft and gentle' },
+    { id: 'energetic', label: t('echosync.energetic'), icon: Zap, desc: 'Fast and dynamic' },
   ];
 
   const handleSave = () => {
     toast({
-      title: "Voice Profile Saved",
-      description: "Your EchoSync settings have been updated.",
+      title: t('echosync.voiceSaved'),
+      description: t('echosync.settingsUpdated'),
     });
   };
 
@@ -41,15 +43,15 @@ export default function EchoSync() {
             <div className="p-2 bg-primary/20 rounded-lg text-primary">
               <Mic className="w-6 h-6" />
             </div>
-            <span className="text-sm font-bold tracking-widest uppercase text-primary">EchoSync™ Studio</span>
+            <span className="text-sm font-bold tracking-widest uppercase text-primary">{t('echosync.studio')}</span>
           </div>
-          <h1 className="text-4xl font-serif font-bold text-foreground">Voice Personalization</h1>
+          <h1 className="text-4xl font-serif font-bold text-foreground">{t('echosync.title')}</h1>
           <p className="text-muted-foreground mt-2 max-w-xl">
-            Choose a voice personality that fits you best, then fine-tune it to perfection.
+            {t('echosync.subtitle')}
           </p>
         </div>
         <Button onClick={handleSave} className="shadow-lg shadow-primary/20">
-          <Save className="w-4 h-4 mr-2" /> Save Profile
+          <Save className="w-4 h-4 mr-2" /> {t('echosync.saveProfile')}
         </Button>
       </div>
 
@@ -62,7 +64,7 @@ export default function EchoSync() {
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <Sparkles className="w-5 h-5 text-primary" />
-                Voice Personality
+                {t('echosync.personality')}
               </CardTitle>
             </CardHeader>
             <CardContent>
@@ -93,7 +95,7 @@ export default function EchoSync() {
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <Sliders className="w-5 h-5 text-primary" />
-                Fine Tuning
+                {t('echosync.fineTuning')}
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-8">
@@ -101,7 +103,7 @@ export default function EchoSync() {
                 {/* Pitch */}
                 <div className="space-y-4">
                   <div className="flex justify-between items-center">
-                    <Label className="text-base">Pitch</Label>
+                    <Label className="text-base">{t('echosync.pitch')}</Label>
                     <span className="text-sm font-mono text-muted-foreground">{settings.pitch.toFixed(2)}x</span>
                   </div>
                   <Slider 
@@ -113,15 +115,15 @@ export default function EchoSync() {
                     className="py-4"
                   />
                   <div className="flex justify-between text-xs text-muted-foreground px-1">
-                    <span>Deep</span>
-                    <span>High</span>
+                    <span>{t('echosync.deep')}</span>
+                    <span>{t('echosync.high')}</span>
                   </div>
                 </div>
 
                 {/* Speed */}
                 <div className="space-y-4">
                   <div className="flex justify-between items-center">
-                    <Label className="text-base">Speed</Label>
+                    <Label className="text-base">{t('echosync.speed')}</Label>
                     <span className="text-sm font-mono text-muted-foreground">{settings.rate.toFixed(2)}x</span>
                   </div>
                   <Slider 
@@ -133,15 +135,15 @@ export default function EchoSync() {
                     className="py-4"
                   />
                   <div className="flex justify-between text-xs text-muted-foreground px-1">
-                    <span>Slow</span>
-                    <span>Fast</span>
+                    <span>{t('echosync.slow')}</span>
+                    <span>{t('echosync.fast')}</span>
                   </div>
                 </div>
 
                 {/* Loudness */}
                 <div className="space-y-4">
                   <div className="flex justify-between items-center">
-                    <Label className="text-base flex items-center gap-2"><Speaker className="w-4 h-4"/> Loudness</Label>
+                    <Label className="text-base flex items-center gap-2"><Speaker className="w-4 h-4"/> {t('echosync.loudness')}</Label>
                     <span className="text-sm font-mono text-muted-foreground">{(settings.volume * 100).toFixed(0)}%</span>
                   </div>
                   <Slider 
@@ -153,15 +155,15 @@ export default function EchoSync() {
                     className="py-4"
                   />
                   <div className="flex justify-between text-xs text-muted-foreground px-1">
-                    <span>Quiet</span>
-                    <span>Loud</span>
+                    <span>{t('echosync.quiet')}</span>
+                    <span>{t('echosync.loud')}</span>
                   </div>
                 </div>
 
                 {/* Timbre */}
                 <div className="space-y-4">
                   <div className="flex justify-between items-center">
-                    <Label className="text-base flex items-center gap-2"><Music className="w-4 h-4"/> Timbre</Label>
+                    <Label className="text-base flex items-center gap-2"><Music className="w-4 h-4"/> {t('echosync.timbre')}</Label>
                     <span className="text-sm font-mono text-muted-foreground">{settings.timbre.toFixed(2)}</span>
                   </div>
                   <Slider 
@@ -173,8 +175,8 @@ export default function EchoSync() {
                     className="py-4"
                   />
                    <div className="flex justify-between text-xs text-muted-foreground px-1">
-                    <span>Darker</span>
-                    <span>Brighter</span>
+                    <span>{t('echosync.darker')}</span>
+                    <span>{t('echosync.brighter')}</span>
                   </div>
                 </div>
               </div>
@@ -227,7 +229,7 @@ export default function EchoSync() {
                     onClick={handlePreview}
                     disabled={isSpeaking}
                   >
-                   {isSpeaking ? "Speaking..." : <><Play className="w-4 h-4 mr-2 fill-current" /> Test Voice</>}
+                   {isSpeaking ? t('echosync.speaking') : <><Play className="w-4 h-4 mr-2 fill-current" /> {t('echosync.testVoice')}</>}
                  </Button>
               </div>
            </div>
@@ -239,7 +241,7 @@ export default function EchoSync() {
                    <Globe className="w-5 h-5 text-secondary-foreground" />
                  </div>
                  <div className="w-full">
-                   <h3 className="font-bold text-secondary-foreground mb-2">Language</h3>
+                   <h3 className="font-bold text-secondary-foreground mb-2">{t('echosync.language')}</h3>
                    <Select 
                       value={settings.lang} 
                       onValueChange={(val) => setSettings(s => ({ ...s, lang: val }))}

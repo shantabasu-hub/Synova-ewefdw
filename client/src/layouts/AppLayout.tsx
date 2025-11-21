@@ -32,6 +32,13 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
     { code: 'de', name: 'Deutsch', flag: '🇩🇪' },
     { code: 'pt', name: 'Português', flag: '🇵🇹' },
     { code: 'it', name: 'Italiano', flag: '🇮🇹' },
+    { code: 'ja', name: '日本語', flag: '🇯🇵' },
+    { code: 'zh-CN', name: '简体中文', flag: '🇨🇳' },
+    { code: 'zh-TW', name: '繁體中文', flag: '🇹🇼' },
+    { code: 'ko', name: '한국어', flag: '🇰🇷' },
+    { code: 'th', name: 'ไทย', flag: '🇹🇭' },
+    { code: 'ru', name: 'Русский', flag: '🇷🇺' },
+    { code: 'ar', name: 'العربية', flag: '🇸🇦' },
   ];
 
   const ledColors = {
