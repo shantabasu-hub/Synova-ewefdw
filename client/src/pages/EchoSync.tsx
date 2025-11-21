@@ -1,21 +1,26 @@
 import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
-import { Mic, Volume2, Sliders, User, Play, Sparkles, Save, Globe, Radio } from "lucide-react";
+import { Mic, Volume2, Sliders, Play, Sparkles, Save, Globe, Radio, Smile, Meh, Zap, Heart } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Slider } from "@/components/ui/slider";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Switch } from "@/components/ui/switch";
-import { useSpeech } from "@/hooks/use-speech";
+import { useSpeech, VoicePreset } from "@/hooks/use-speech";
 import { toast } from "@/hooks/use-toast";
+import { cn } from "@/lib/utils";
 
 export default function EchoSync() {
-  const { voices, settings, setSettings, speak, isSpeaking } = useSpeech();
-  const [previewText, setPreviewText] = useState("Hello! This is my new voice.");
+  const { settings, setSettings, speak, isSpeaking, applyPreset } = useSpeech();
+  const [previewText, setPreviewText] = useState("Hello! This is how I sound.");
 
-  // Filter voices based on selected language (rough filtering)
-  const filteredVoices = voices.filter(v => v.lang.startsWith(settings.lang.split('-')[0]));
+  const PRESET_OPTIONS: { id: VoicePreset; label: string; icon: any; desc: string }[] = [
+    { id: 'natural', label: 'Natural', icon: Radio, desc: 'Balanced and clear' },
+    { id: 'cheerful', label: 'Cheerful', icon: Smile, desc: 'Bright and higher pitch' },
+    { id: 'serious', label: 'Deep & Serious', icon: Meh, desc: 'Lower pitch, slower pace' },
+    { id: 'empathetic', label: 'Empathetic', icon: Heart, desc: 'Soft and gentle' },
+    { id: 'energetic', label: 'Energetic', icon: Zap, desc: 'Fast and dynamic' },
+  ];
 
   const handleSave = () => {
     toast({
@@ -40,7 +45,7 @@ export default function EchoSync() {
           </div>
           <h1 className="text-4xl font-serif font-bold text-foreground">Voice Personalization</h1>
           <p className="text-muted-foreground mt-2 max-w-xl">
-            Craft a voice that feels authentically yours. Adjust pitch, tone, and speed to match your personality.
+            Choose a voice personality that fits you best, then fine-tune it to perfection.
           </p>
         </div>
         <Button onClick={handleSave} className="shadow-lg shadow-primary/20">
@@ -51,58 +56,35 @@ export default function EchoSync() {
       <div className="grid md:grid-cols-12 gap-8">
         {/* Main Controls */}
         <div className="md:col-span-8 space-y-6">
+          
+          {/* Voice Personalities Grid */}
           <Card className="border-border/50 bg-card/50 backdrop-blur-sm">
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                <Globe className="w-5 h-5 text-primary" />
-                Language & Region
+                <Sparkles className="w-5 h-5 text-primary" />
+                Voice Personality
               </CardTitle>
             </CardHeader>
-            <CardContent className="space-y-6">
-              <div className="grid md:grid-cols-2 gap-6">
-                <div className="space-y-3">
-                  <Label>Language</Label>
-                  <Select 
-                    value={settings.lang} 
-                    onValueChange={(val) => setSettings(s => ({ ...s, lang: val, voiceURI: null }))}
+            <CardContent>
+              <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+                {PRESET_OPTIONS.map((preset) => (
+                  <button
+                    key={preset.id}
+                    onClick={() => applyPreset(preset.id)}
+                    className={cn(
+                      "flex flex-col items-center justify-center gap-3 p-4 rounded-xl border-2 transition-all duration-200 hover:scale-105",
+                      settings.preset === preset.id
+                        ? "border-primary bg-primary/5 text-primary shadow-sm"
+                        : "border-border bg-card hover:border-primary/30"
+                    )}
                   >
-                    <SelectTrigger className="h-12">
-                      <SelectValue placeholder="Select Language" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="en-US">English (US)</SelectItem>
-                      <SelectItem value="en-GB">English (UK)</SelectItem>
-                      <SelectItem value="es-ES">Spanish (Spain)</SelectItem>
-                      <SelectItem value="es-MX">Spanish (Mexico)</SelectItem>
-                      <SelectItem value="fr-FR">French</SelectItem>
-                      <SelectItem value="de-DE">German</SelectItem>
-                      <SelectItem value="it-IT">Italian</SelectItem>
-                      <SelectItem value="ja-JP">Japanese</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-
-                <div className="space-y-3">
-                  <Label>Voice Preset</Label>
-                  <Select 
-                    value={settings.voiceURI || ""} 
-                    onValueChange={(val) => setSettings(s => ({ ...s, voiceURI: val }))}
-                  >
-                    <SelectTrigger className="h-12">
-                      <SelectValue placeholder="Choose a voice..." />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {filteredVoices.map((voice) => (
-                        <SelectItem key={voice.voiceURI} value={voice.voiceURI}>
-                          {voice.name}
-                        </SelectItem>
-                      ))}
-                      {filteredVoices.length === 0 && (
-                         <SelectItem value="default" disabled>No voices found for this language</SelectItem>
-                      )}
-                    </SelectContent>
-                  </Select>
-                </div>
+                    <preset.icon className={cn("w-8 h-8", settings.preset === preset.id ? "fill-current" : "opacity-50")} />
+                    <div className="text-center">
+                      <div className="font-bold text-sm">{preset.label}</div>
+                      <div className="text-xs text-muted-foreground mt-1">{preset.desc}</div>
+                    </div>
+                  </button>
+                ))}
               </div>
             </CardContent>
           </Card>
@@ -117,42 +99,32 @@ export default function EchoSync() {
             <CardContent className="space-y-8">
               <div className="space-y-4">
                 <div className="flex justify-between items-center">
-                  <Label className="text-base">Pitch (Higher/Lower)</Label>
-                  <span className="text-sm font-mono text-muted-foreground">{settings.pitch.toFixed(1)}x</span>
+                  <Label className="text-base">Pitch</Label>
+                  <span className="text-sm font-mono text-muted-foreground">{settings.pitch.toFixed(2)}x</span>
                 </div>
                 <Slider 
                   value={[settings.pitch]} 
                   min={0.5} 
                   max={2} 
-                  step={0.1} 
+                  step={0.05} 
                   onValueChange={([val]) => setSettings(s => ({ ...s, pitch: val }))}
                   className="py-4"
                 />
-                <div className="flex justify-between text-xs text-muted-foreground px-1">
-                  <span>Deep</span>
-                  <span>Natural</span>
-                  <span>High</span>
-                </div>
               </div>
 
               <div className="space-y-4">
                 <div className="flex justify-between items-center">
-                  <Label className="text-base">Speed (Rate)</Label>
-                  <span className="text-sm font-mono text-muted-foreground">{settings.rate.toFixed(1)}x</span>
+                  <Label className="text-base">Speed</Label>
+                  <span className="text-sm font-mono text-muted-foreground">{settings.rate.toFixed(2)}x</span>
                 </div>
                 <Slider 
                   value={[settings.rate]} 
                   min={0.5} 
                   max={2} 
-                  step={0.1} 
+                  step={0.05} 
                   onValueChange={([val]) => setSettings(s => ({ ...s, rate: val }))}
                   className="py-4"
                 />
-                <div className="flex justify-between text-xs text-muted-foreground px-1">
-                  <span>Slow & Deliberate</span>
-                  <span>Natural</span>
-                  <span>Fast & Excited</span>
-                </div>
               </div>
             </CardContent>
           </Card>
@@ -185,7 +157,7 @@ export default function EchoSync() {
                       ))}
                    </div>
                  ) : (
-                   <div className="w-24 h-24 rounded-full bg-primary/10 flex items-center justify-center">
+                   <div className="w-24 h-24 rounded-full bg-primary/10 flex items-center justify-center animate-pulse">
                       <Radio className="w-10 h-10 text-primary/50" />
                    </div>
                  )}
@@ -212,13 +184,25 @@ export default function EchoSync() {
              <CardContent className="p-6">
                <div className="flex items-start gap-4">
                  <div className="p-2 bg-secondary/30 rounded-lg">
-                   <Sparkles className="w-5 h-5 text-secondary-foreground" />
+                   <Globe className="w-5 h-5 text-secondary-foreground" />
                  </div>
-                 <div>
-                   <h3 className="font-bold text-secondary-foreground mb-1">Pro Tip</h3>
-                   <p className="text-sm text-muted-foreground">
-                     Slightly lowering the pitch (0.9x) creates a warmer, more resonant tone for casual conversation.
-                   </p>
+                 <div className="w-full">
+                   <h3 className="font-bold text-secondary-foreground mb-2">Language</h3>
+                   <Select 
+                      value={settings.lang} 
+                      onValueChange={(val) => setSettings(s => ({ ...s, lang: val }))}
+                    >
+                      <SelectTrigger className="h-10 w-full bg-background/50">
+                        <SelectValue placeholder="Select Language" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="en-US">English (US)</SelectItem>
+                        <SelectItem value="en-GB">English (UK)</SelectItem>
+                        <SelectItem value="es-ES">Spanish (Spain)</SelectItem>
+                        <SelectItem value="fr-FR">French</SelectItem>
+                        <SelectItem value="de-DE">German</SelectItem>
+                      </SelectContent>
+                    </Select>
                  </div>
                </div>
              </CardContent>
