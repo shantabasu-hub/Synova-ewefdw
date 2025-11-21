@@ -108,6 +108,10 @@ export default function Talk() {
 
   const handleWordClick = (word: string) => {
     setText(prev => prev ? `${prev} ${word}` : word);
+    // Refocus after clicking a word so user can keep typing
+    if (textareaRef.current) {
+      textareaRef.current.focus();
+    }
   };
 
   const playSoundEffect = (effect: typeof SOUND_EFFECTS[0]) => {
@@ -126,12 +130,12 @@ export default function Talk() {
 
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   
+  // Only focus on mount, don't force it on every render
   useEffect(() => {
     if (textareaRef.current) {
        textareaRef.current.focus();
-       textareaRef.current.setSelectionRange(textareaRef.current.value.length, textareaRef.current.value.length);
     }
-  }, [text]);
+  }, []);
 
   const currentGrid = activeGrid === 'main' ? MAIN_WORDS_GRID : SECONDARY_WORDS_GRID;
 
