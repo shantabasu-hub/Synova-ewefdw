@@ -156,7 +156,7 @@ export default function Talk() {
 
            <textarea
             ref={textareaRef}
-            className="flex-1 w-full bg-transparent resize-none border-none focus:ring-0 text-4xl md:text-5xl font-serif placeholder:text-muted-foreground/20 outline-none leading-tight"
+            className="flex-1 w-full bg-transparent resize-none border-none focus:ring-0 text-4xl md:text-5xl font-serif placeholder:text-muted-foreground/50 outline-none leading-tight z-10 relative"
             placeholder="Type to speak..."
             value={text}
             onChange={(e) => setText(e.target.value)}
