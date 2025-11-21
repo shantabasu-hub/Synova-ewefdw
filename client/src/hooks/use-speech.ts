@@ -13,10 +13,10 @@ type VoiceSettings = {
 
 const PRESETS: Record<VoicePreset, Partial<VoiceSettings>> = {
   natural: { pitch: 1.0, rate: 1.0, timbre: 1.0 },
-  cheerful: { pitch: 1.2, rate: 1.1, timbre: 1.1 },
-  serious: { pitch: 0.8, rate: 0.9, timbre: 0.9 },
-  empathetic: { pitch: 1.0, rate: 0.85, timbre: 1.0 },
-  energetic: { pitch: 1.1, rate: 1.2, timbre: 1.1 }
+  cheerful: { pitch: 1.8, rate: 1.5, timbre: 2.0 },
+  serious: { pitch: 0.5, rate: 0.7, timbre: 0.3 },
+  empathetic: { pitch: 0.9, rate: 0.65, timbre: 1.5 },
+  energetic: { pitch: 1.5, rate: 2.2, timbre: 2.2 }
 };
 
 export function useSpeech() {
