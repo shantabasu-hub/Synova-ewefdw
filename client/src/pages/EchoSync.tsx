@@ -106,12 +106,16 @@ export default function EchoSync() {
                   </div>
                   <Slider 
                     value={[settings.pitch]} 
-                    min={0.5} 
-                    max={2} 
+                    min={0.3} 
+                    max={3.5} 
                     step={0.05} 
                     onValueChange={([val]) => setSettings(s => ({ ...s, pitch: val }))}
                     className="py-4"
                   />
+                  <div className="flex justify-between text-xs text-muted-foreground px-1">
+                    <span>Deep</span>
+                    <span>High</span>
+                  </div>
                 </div>
 
                 {/* Speed */}
@@ -122,12 +126,16 @@ export default function EchoSync() {
                   </div>
                   <Slider 
                     value={[settings.rate]} 
-                    min={0.5} 
-                    max={2} 
+                    min={0.3} 
+                    max={3.5} 
                     step={0.05} 
                     onValueChange={([val]) => setSettings(s => ({ ...s, rate: val }))}
                     className="py-4"
                   />
+                  <div className="flex justify-between text-xs text-muted-foreground px-1">
+                    <span>Slow</span>
+                    <span>Fast</span>
+                  </div>
                 </div>
 
                 {/* Loudness */}
@@ -138,24 +146,28 @@ export default function EchoSync() {
                   </div>
                   <Slider 
                     value={[settings.volume]} 
-                    min={0} 
+                    min={0.1} 
                     max={1} 
                     step={0.05} 
                     onValueChange={([val]) => setSettings(s => ({ ...s, volume: val }))}
                     className="py-4"
                   />
+                  <div className="flex justify-between text-xs text-muted-foreground px-1">
+                    <span>Quiet</span>
+                    <span>Loud</span>
+                  </div>
                 </div>
 
                 {/* Timbre */}
                 <div className="space-y-4">
                   <div className="flex justify-between items-center">
                     <Label className="text-base flex items-center gap-2"><Music className="w-4 h-4"/> Timbre</Label>
-                    <span className="text-sm font-mono text-muted-foreground">{settings.timbre.toFixed(1)}</span>
+                    <span className="text-sm font-mono text-muted-foreground">{settings.timbre.toFixed(2)}</span>
                   </div>
                   <Slider 
                     value={[settings.timbre]} 
-                    min={0.5} 
-                    max={1.5} 
+                    min={0.2} 
+                    max={2.5} 
                     step={0.1} 
                     onValueChange={([val]) => setSettings(s => ({ ...s, timbre: val }))}
                     className="py-4"
