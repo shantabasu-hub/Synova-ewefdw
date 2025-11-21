@@ -115,8 +115,8 @@ export default function Talk() {
       {/* LEFT COLUMN: Main Input Area */}
       <div className="flex-1 flex flex-col gap-3 h-full">
         
-        {/* BIG TEXT INPUT */}
-        <div className="flex-1 bg-card rounded-[2rem] shadow-sm border border-border/50 p-8 flex flex-col gap-4 relative overflow-hidden transition-all">
+        {/* TEXT INPUT */}
+        <div className="flex-[1.5] bg-card rounded-2xl shadow-sm border border-border/50 p-6 flex flex-col gap-4 relative overflow-hidden transition-all">
            <div className="absolute top-4 right-6 flex items-center gap-2">
               <span className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
                 {settings.lang === 'en-US' ? 'English (US)' : settings.lang}
@@ -126,7 +126,7 @@ export default function Talk() {
 
            <textarea
             ref={textareaRef}
-            className="flex-1 w-full bg-transparent resize-none border-none focus:ring-0 text-6xl font-serif placeholder:text-muted-foreground/40 outline-none leading-tight"
+            className="flex-1 w-full bg-transparent resize-none border-none focus:ring-0 text-3xl md:text-4xl font-serif placeholder:text-muted-foreground/60 outline-none leading-tight"
             placeholder="Type to speak..."
             value={text}
             onChange={(e) => setText(e.target.value)}
@@ -148,7 +148,7 @@ export default function Talk() {
               size="lg" 
               onClick={handleSpeak}
               className={cn(
-                "rounded-full h-14 px-8 text-lg shadow-xl transition-all duration-300",
+                "rounded-full h-12 px-6 text-base shadow-xl transition-all duration-300",
                 isSpeaking 
                   ? "bg-destructive hover:bg-destructive/90 shadow-destructive/20" 
                   : "bg-primary hover:bg-primary/90 shadow-primary/25 hover:scale-105"
@@ -202,14 +202,14 @@ export default function Talk() {
            </div>
         </div>
 
-        {/* Quick Phrases - Compact */}
-        <div className="h-20 flex flex-col">
+        {/* Quick Phrases */}
+        <div className="h-24 flex flex-col">
           <div className="flex justify-between items-center mb-2">
              <h3 className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Quick Phrases</h3>
              <Dialog>
                <DialogTrigger asChild>
-                 <Button variant="ghost" size="sm" className="h-5 text-xs text-primary hover:text-primary hover:bg-primary/10">
-                   <Plus className="w-3 h-3" />
+                 <Button variant="ghost" size="sm" className="h-6 text-xs text-primary hover:text-primary hover:bg-primary/10">
+                   <Plus className="w-4 h-4 mr-1" /> Add
                  </Button>
                </DialogTrigger>
                <DialogContent>
@@ -220,6 +220,7 @@ export default function Talk() {
                     placeholder="Enter phrase..." 
                     value={newPhrase} 
                     onChange={(e) => setNewPhrase(e.target.value)} 
+                    onKeyDown={(e) => e.key === 'Enter' && handleAddPhrase()}
                   />
                  <DialogFooter>
                    <Button onClick={handleAddPhrase}>Add</Button>
@@ -227,19 +228,19 @@ export default function Talk() {
                </DialogContent>
              </Dialog>
           </div>
-          <ScrollArea className="flex-1 w-full">
-            <div className="flex gap-2 pb-1">
+          <ScrollArea className="flex-1 w-full rounded-lg">
+            <div className="flex gap-2 pb-2">
               {customPhrases.map((phrase, idx) => (
                 <Button 
                   key={idx} 
                   variant="outline" 
-                  className="h-16 flex-shrink-0 flex flex-col gap-1 rounded-lg border border-border/50 hover:border-primary/50 hover:bg-primary/5 transition-all p-1"
+                  className="h-full flex-shrink-0 flex flex-col gap-2 rounded-lg border border-border/50 hover:border-primary/50 hover:bg-primary/5 transition-all p-2 min-w-[80px]"
                   onClick={() => {
                     setText(phrase.label);
                     speak(phrase.label);
                   }}
                 >
-                  <phrase.icon className="w-4 h-4 opacity-50 text-primary" />
+                  <phrase.icon className="w-5 h-5 text-primary" />
                   <span className="text-xs font-medium text-center leading-tight line-clamp-2">{phrase.label}</span>
                 </Button>
               ))}
