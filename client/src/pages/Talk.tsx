@@ -11,99 +11,87 @@ import { useSpeech } from "@/hooks/use-speech";
 import { toast } from "@/hooks/use-toast";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { useTranslations } from "@/hooks/use-translations";
+import { getWordTranslation } from "@/lib/translations";
 
-const SOUND_EFFECTS = [
-  { id: "laugh", label: "Laugh", icon: Laugh, text: "Hahaha! That is funny.", color: "bg-yellow-50 text-yellow-600 border-yellow-200 hover:bg-yellow-100 hover:border-yellow-300" },
-  { id: "sigh", label: "Sigh", icon: Meh, text: "Ugh...", color: "bg-blue-50 text-blue-600 border-blue-200 hover:bg-blue-100 hover:border-blue-300" },
-  { id: "giggle", label: "Giggle", icon: Smile, text: "Hehe!", color: "bg-pink-50 text-pink-600 border-pink-200 hover:bg-pink-100 hover:border-pink-300" },
-  { id: "pfftt", label: "Pfftt", icon: Frown, text: "Pfft, whatever.", color: "bg-orange-50 text-orange-600 border-orange-200 hover:bg-orange-100 hover:border-orange-300" },
+const SOUND_EFFECTS_EN = [
+  { id: "laugh", labelEn: "Laugh", icon: Laugh, text: "Hahaha! That is funny.", color: "bg-yellow-50 text-yellow-600 border-yellow-200 hover:bg-yellow-100 hover:border-yellow-300" },
+  { id: "sigh", labelEn: "Sigh", icon: Meh, text: "Ugh...", color: "bg-blue-50 text-blue-600 border-blue-200 hover:bg-blue-100 hover:border-blue-300" },
+  { id: "giggle", labelEn: "Giggle", icon: Smile, text: "Hehe!", color: "bg-pink-50 text-pink-600 border-pink-200 hover:bg-pink-100 hover:border-pink-300" },
+  { id: "pfftt", labelEn: "Pfftt", icon: Frown, text: "Pfft, whatever.", color: "bg-orange-50 text-orange-600 border-orange-200 hover:bg-orange-100 hover:border-orange-300" },
 ];
 
 // Main Words Grid (Core Vocabulary - Most Frequently Used)
-const MAIN_WORDS_GRID = [
-  // Pronouns
-  { label: "I", color: "bg-yellow-100 text-yellow-800 hover:bg-yellow-200 border-yellow-200" },
-  { label: "You", color: "bg-yellow-100 text-yellow-800 hover:bg-yellow-200 border-yellow-200" },
-  { label: "We", color: "bg-yellow-100 text-yellow-800 hover:bg-yellow-200 border-yellow-200" },
-  { label: "They", color: "bg-yellow-100 text-yellow-800 hover:bg-yellow-200 border-yellow-200" },
-  { label: "It", color: "bg-yellow-100 text-yellow-800 hover:bg-yellow-200 border-yellow-200" },
-  { label: "This", color: "bg-yellow-100 text-yellow-800 hover:bg-yellow-200 border-yellow-200" },
-  
-  // Common Verbs
-  { label: "Want", color: "bg-green-100 text-green-800 hover:bg-green-200 border-green-200" },
-  { label: "Need", color: "bg-green-100 text-green-800 hover:bg-green-200 border-green-200" },
-  { label: "Like", color: "bg-green-100 text-green-800 hover:bg-green-200 border-green-200" },
-  { label: "Love", color: "bg-green-100 text-green-800 hover:bg-green-200 border-green-200" },
-  { label: "Go", color: "bg-green-100 text-green-800 hover:bg-green-200 border-green-200" },
-  { label: "Have", color: "bg-green-100 text-green-800 hover:bg-green-200 border-green-200" },
-  { label: "Help", color: "bg-green-100 text-green-800 hover:bg-green-200 border-green-200" },
-  { label: "See", color: "bg-green-100 text-green-800 hover:bg-green-200 border-green-200" },
-  { label: "Get", color: "bg-green-100 text-green-800 hover:bg-green-200 border-green-200" },
-  { label: "Do", color: "bg-green-100 text-green-800 hover:bg-green-200 border-green-200" },
-  { label: "Make", color: "bg-green-100 text-green-800 hover:bg-green-200 border-green-200" },
-  { label: "Come", color: "bg-green-100 text-green-800 hover:bg-green-200 border-green-200" },
-  
-  // Yes/No/Basic
-  { label: "Yes", color: "bg-emerald-100 text-emerald-800 hover:bg-emerald-200 border-emerald-200" },
-  { label: "No", color: "bg-red-100 text-red-800 hover:bg-red-200 border-red-200" },
-  { label: "Maybe", color: "bg-orange-100 text-orange-800 hover:bg-orange-200 border-orange-200" },
-  { label: "Not", color: "bg-slate-100 text-slate-800 hover:bg-slate-200 border-slate-200" },
-  { label: "Don't", color: "bg-slate-100 text-slate-800 hover:bg-slate-200 border-slate-200" },
-  { label: "Stop", color: "bg-red-100 text-red-800 hover:bg-red-200 border-red-200" },
-  
-  // Articles & Connectors
-  { label: "The", color: "bg-slate-100 text-slate-800 hover:bg-slate-200 border-slate-200" },
-  { label: "A", color: "bg-slate-100 text-slate-800 hover:bg-slate-200 border-slate-200" },
-  { label: "And", color: "bg-purple-100 text-purple-800 hover:bg-purple-200 border-purple-200" },
-  { label: "But", color: "bg-purple-100 text-purple-800 hover:bg-purple-200 border-purple-200" },
-  { label: "Or", color: "bg-purple-100 text-purple-800 hover:bg-purple-200 border-purple-200" },
-  
-  // Prepositions
-  { label: "To", color: "bg-blue-100 text-blue-800 hover:bg-blue-200 border-blue-200" },
-  { label: "In", color: "bg-blue-100 text-blue-800 hover:bg-blue-200 border-blue-200" },
-  { label: "On", color: "bg-blue-100 text-blue-800 hover:bg-blue-200 border-blue-200" },
-  { label: "At", color: "bg-blue-100 text-blue-800 hover:bg-blue-200 border-blue-200" },
-  { label: "For", color: "bg-blue-100 text-blue-800 hover:bg-blue-200 border-blue-200" },
-  { label: "With", color: "bg-blue-100 text-blue-800 hover:bg-blue-200 border-blue-200" },
-  { label: "From", color: "bg-blue-100 text-blue-800 hover:bg-blue-200 border-blue-200" },
-  { label: "By", color: "bg-blue-100 text-blue-800 hover:bg-blue-200 border-blue-200" },
-  
-  // Descriptors
-  { label: "Good", color: "bg-teal-100 text-teal-800 hover:bg-teal-200 border-teal-200" },
-  { label: "Bad", color: "bg-teal-100 text-teal-800 hover:bg-teal-200 border-teal-200" },
-  { label: "Big", color: "bg-teal-100 text-teal-800 hover:bg-teal-200 border-teal-200" },
-  { label: "Small", color: "bg-teal-100 text-teal-800 hover:bg-teal-200 border-teal-200" },
-  { label: "Happy", color: "bg-teal-100 text-teal-800 hover:bg-teal-200 border-teal-200" },
-  { label: "Sad", color: "bg-teal-100 text-teal-800 hover:bg-teal-200 border-teal-200" },
-  
-  // Polite Words
-  { label: "Please", color: "bg-pink-100 text-pink-800 hover:bg-pink-200 border-pink-200" },
-  { label: "Thanks", color: "bg-pink-100 text-pink-800 hover:bg-pink-200 border-pink-200" },
-  { label: "Sorry", color: "bg-pink-100 text-pink-800 hover:bg-pink-200 border-pink-200" },
-  { label: "Okay", color: "bg-pink-100 text-pink-800 hover:bg-pink-200 border-pink-200" },
+const MAIN_WORDS_GRID_EN = [
+  { labelEn: "I", color: "bg-yellow-100 text-yellow-800 hover:bg-yellow-200 border-yellow-200" },
+  { labelEn: "You", color: "bg-yellow-100 text-yellow-800 hover:bg-yellow-200 border-yellow-200" },
+  { labelEn: "We", color: "bg-yellow-100 text-yellow-800 hover:bg-yellow-200 border-yellow-200" },
+  { labelEn: "They", color: "bg-yellow-100 text-yellow-800 hover:bg-yellow-200 border-yellow-200" },
+  { labelEn: "It", color: "bg-yellow-100 text-yellow-800 hover:bg-yellow-200 border-yellow-200" },
+  { labelEn: "This", color: "bg-yellow-100 text-yellow-800 hover:bg-yellow-200 border-yellow-200" },
+  { labelEn: "Want", color: "bg-green-100 text-green-800 hover:bg-green-200 border-green-200" },
+  { labelEn: "Need", color: "bg-green-100 text-green-800 hover:bg-green-200 border-green-200" },
+  { labelEn: "Like", color: "bg-green-100 text-green-800 hover:bg-green-200 border-green-200" },
+  { labelEn: "Love", color: "bg-green-100 text-green-800 hover:bg-green-200 border-green-200" },
+  { labelEn: "Go", color: "bg-green-100 text-green-800 hover:bg-green-200 border-green-200" },
+  { labelEn: "Have", color: "bg-green-100 text-green-800 hover:bg-green-200 border-green-200" },
+  { labelEn: "Help", color: "bg-green-100 text-green-800 hover:bg-green-200 border-green-200" },
+  { labelEn: "See", color: "bg-green-100 text-green-800 hover:bg-green-200 border-green-200" },
+  { labelEn: "Get", color: "bg-green-100 text-green-800 hover:bg-green-200 border-green-200" },
+  { labelEn: "Do", color: "bg-green-100 text-green-800 hover:bg-green-200 border-green-200" },
+  { labelEn: "Make", color: "bg-green-100 text-green-800 hover:bg-green-200 border-green-200" },
+  { labelEn: "Come", color: "bg-green-100 text-green-800 hover:bg-green-200 border-green-200" },
+  { labelEn: "Yes", color: "bg-emerald-100 text-emerald-800 hover:bg-emerald-200 border-emerald-200" },
+  { labelEn: "No", color: "bg-red-100 text-red-800 hover:bg-red-200 border-red-200" },
+  { labelEn: "Maybe", color: "bg-orange-100 text-orange-800 hover:bg-orange-200 border-orange-200" },
+  { labelEn: "Not", color: "bg-slate-100 text-slate-800 hover:bg-slate-200 border-slate-200" },
+  { labelEn: "Don't", color: "bg-slate-100 text-slate-800 hover:bg-slate-200 border-slate-200" },
+  { labelEn: "Stop", color: "bg-red-100 text-red-800 hover:bg-red-200 border-red-200" },
+  { labelEn: "The", color: "bg-slate-100 text-slate-800 hover:bg-slate-200 border-slate-200" },
+  { labelEn: "A", color: "bg-slate-100 text-slate-800 hover:bg-slate-200 border-slate-200" },
+  { labelEn: "And", color: "bg-purple-100 text-purple-800 hover:bg-purple-200 border-purple-200" },
+  { labelEn: "But", color: "bg-purple-100 text-purple-800 hover:bg-purple-200 border-purple-200" },
+  { labelEn: "Or", color: "bg-purple-100 text-purple-800 hover:bg-purple-200 border-purple-200" },
+  { labelEn: "To", color: "bg-blue-100 text-blue-800 hover:bg-blue-200 border-blue-200" },
+  { labelEn: "In", color: "bg-blue-100 text-blue-800 hover:bg-blue-200 border-blue-200" },
+  { labelEn: "On", color: "bg-blue-100 text-blue-800 hover:bg-blue-200 border-blue-200" },
+  { labelEn: "At", color: "bg-blue-100 text-blue-800 hover:bg-blue-200 border-blue-200" },
+  { labelEn: "For", color: "bg-blue-100 text-blue-800 hover:bg-blue-200 border-blue-200" },
+  { labelEn: "With", color: "bg-blue-100 text-blue-800 hover:bg-blue-200 border-blue-200" },
+  { labelEn: "From", color: "bg-blue-100 text-blue-800 hover:bg-blue-200 border-blue-200" },
+  { labelEn: "By", color: "bg-blue-100 text-blue-800 hover:bg-blue-200 border-blue-200" },
+  { labelEn: "Good", color: "bg-teal-100 text-teal-800 hover:bg-teal-200 border-teal-200" },
+  { labelEn: "Bad", color: "bg-teal-100 text-teal-800 hover:bg-teal-200 border-teal-200" },
+  { labelEn: "Big", color: "bg-teal-100 text-teal-800 hover:bg-teal-200 border-teal-200" },
+  { labelEn: "Small", color: "bg-teal-100 text-teal-800 hover:bg-teal-200 border-teal-200" },
+  { labelEn: "Happy", color: "bg-teal-100 text-teal-800 hover:bg-teal-200 border-teal-200" },
+  { labelEn: "Sad", color: "bg-teal-100 text-teal-800 hover:bg-teal-200 border-teal-200" },
+  { labelEn: "Please", color: "bg-pink-100 text-pink-800 hover:bg-pink-200 border-pink-200" },
+  { labelEn: "Thanks", color: "bg-pink-100 text-pink-800 hover:bg-pink-200 border-pink-200" },
+  { labelEn: "Sorry", color: "bg-pink-100 text-pink-800 hover:bg-pink-200 border-pink-200" },
+  { labelEn: "Okay", color: "bg-pink-100 text-pink-800 hover:bg-pink-200 border-pink-200" },
 ];
 
 // Secondary Words Grid (Numbers, Time, Questions)
-const SECONDARY_WORDS_GRID = [
-  { label: "1", color: "bg-orange-100 text-orange-800 hover:bg-orange-200 border-orange-200" },
-  { label: "2", color: "bg-orange-100 text-orange-800 hover:bg-orange-200 border-orange-200" },
-  { label: "3", color: "bg-orange-100 text-orange-800 hover:bg-orange-200 border-orange-200" },
-  { label: "4", color: "bg-orange-100 text-orange-800 hover:bg-orange-200 border-orange-200" },
-  { label: "5", color: "bg-orange-100 text-orange-800 hover:bg-orange-200 border-orange-200" },
-  { label: "Who", color: "bg-indigo-100 text-indigo-800 hover:bg-indigo-200 border-indigo-200" },
-  { label: "What", color: "bg-indigo-100 text-indigo-800 hover:bg-indigo-200 border-indigo-200" },
-  { label: "Where", color: "bg-indigo-100 text-indigo-800 hover:bg-indigo-200 border-indigo-200" },
-  { label: "When", color: "bg-indigo-100 text-indigo-800 hover:bg-indigo-200 border-indigo-200" },
-  { label: "Why", color: "bg-indigo-100 text-indigo-800 hover:bg-indigo-200 border-indigo-200" },
-  { label: "How", color: "bg-indigo-100 text-indigo-800 hover:bg-indigo-200 border-indigo-200" },
-  { label: "Please", color: "bg-green-100 text-green-800 hover:bg-green-200 border-green-200" },
+const SECONDARY_WORDS_GRID_EN = [
+  { labelEn: "1", color: "bg-orange-100 text-orange-800 hover:bg-orange-200 border-orange-200" },
+  { labelEn: "2", color: "bg-orange-100 text-orange-800 hover:bg-orange-200 border-orange-200" },
+  { labelEn: "3", color: "bg-orange-100 text-orange-800 hover:bg-orange-200 border-orange-200" },
+  { labelEn: "4", color: "bg-orange-100 text-orange-800 hover:bg-orange-200 border-orange-200" },
+  { labelEn: "5", color: "bg-orange-100 text-orange-800 hover:bg-orange-200 border-orange-200" },
+  { labelEn: "Who", color: "bg-indigo-100 text-indigo-800 hover:bg-indigo-200 border-indigo-200" },
+  { labelEn: "What", color: "bg-indigo-100 text-indigo-800 hover:bg-indigo-200 border-indigo-200" },
+  { labelEn: "Where", color: "bg-indigo-100 text-indigo-800 hover:bg-indigo-200 border-indigo-200" },
+  { labelEn: "When", color: "bg-indigo-100 text-indigo-800 hover:bg-indigo-200 border-indigo-200" },
+  { labelEn: "Why", color: "bg-indigo-100 text-indigo-800 hover:bg-indigo-200 border-indigo-200" },
+  { labelEn: "How", color: "bg-indigo-100 text-indigo-800 hover:bg-indigo-200 border-indigo-200" },
+  { labelEn: "Please", color: "bg-green-100 text-green-800 hover:bg-green-200 border-green-200" },
 ];
 
 type GridPage = 'main' | 'secondary';
 
 export default function Talk() {
   const { speak, stop, isSpeaking, settings } = useSpeech();
-  const { t } = useTranslations();
+  const { t, language } = useTranslations();
   const [text, setText] = useState("");
   const [activeGrid, setActiveGrid] = useState<GridPage>('main');
   const [customPhrases, setCustomPhrases] = useState<{icon: any, label: string}[]>([
@@ -112,6 +100,26 @@ export default function Talk() {
     { icon: Coffee, label: "I need water" },
     { icon: ThumbsUp, label: "Thank you" },
   ]);
+
+  // Get translated word grids
+  const MAIN_WORDS_GRID = MAIN_WORDS_GRID_EN.map(w => ({ 
+    label: getWordTranslation(language, w.labelEn),
+    color: w.color
+  }));
+  const SECONDARY_WORDS_GRID = SECONDARY_WORDS_GRID_EN.map(w => ({ 
+    label: getWordTranslation(language, w.labelEn),
+    color: w.color
+  }));
+  const SOUND_EFFECTS = SOUND_EFFECTS_EN.map(e => ({
+    ...e,
+    label: getWordTranslation(language, e.labelEn),
+  }));
+  
+  // Translate custom phrases
+  const translatedPhrases = customPhrases.map(p => ({
+    ...p,
+    label: getWordTranslation(language, p.label),
+  }));
   
   const [newPhrase, setNewPhrase] = useState("");
   const textareaRef = useRef<HTMLTextAreaElement>(null);
