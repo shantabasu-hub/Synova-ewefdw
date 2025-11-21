@@ -1,6 +1,7 @@
+import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { Mic, MessageSquare, Music, Globe, Sparkles, ArrowRight } from "lucide-react";
+import { Mic, MessageSquare, Music, Globe, Sparkles, ArrowRight, Brain, Activity } from "lucide-react";
 import heroImage from "@assets/generated_images/warm_organic_abstract_shapes_representing_human_voice_and_connection.png";
 
 export default function Welcome() {
@@ -16,9 +17,13 @@ export default function Welcome() {
             CommuniSync
           </span>
         </div>
-        <Button variant="ghost" className="font-medium hover:bg-secondary/50">
-          About
-        </Button>
+        <div className="flex items-center gap-4">
+           <Link href="/app">
+             <Button variant="ghost" className="font-medium hover:bg-secondary/50">
+               Launch App
+             </Button>
+           </Link>
+        </div>
       </nav>
 
       {/* Hero Section */}
@@ -40,9 +45,11 @@ export default function Welcome() {
             </div>
 
             <div className="flex flex-wrap gap-4">
-              <Button size="lg" className="rounded-full h-14 px-8 text-lg shadow-lg shadow-primary/20 hover:shadow-primary/30 transition-all">
-                Get Started <ArrowRight className="ml-2 w-5 h-5" />
-              </Button>
+              <Link href="/app">
+                <Button size="lg" className="rounded-full h-14 px-8 text-lg shadow-lg shadow-primary/20 hover:shadow-primary/30 transition-all">
+                  Get Started <ArrowRight className="ml-2 w-5 h-5" />
+                </Button>
+              </Link>
               <Button size="lg" variant="outline" className="rounded-full h-14 px-8 text-lg border-2 hover:bg-secondary/30">
                 Learn More
               </Button>
@@ -81,8 +88,9 @@ export default function Welcome() {
                   </div>
                   <p className="font-serif text-lg">"Haha, that's actually hilarious! <span className="inline-block animate-bounce">😂</span>"</p>
                 </div>
-                <div className="flex gap-2">
+                <div className="flex gap-2 flex-wrap">
                   <span className="px-3 py-1 rounded-full bg-white/20 backdrop-blur-md text-xs border border-white/10">EchoSync™</span>
+                  <span className="px-3 py-1 rounded-full bg-white/20 backdrop-blur-md text-xs border border-white/10">The Synapse</span>
                   <span className="px-3 py-1 rounded-full bg-white/20 backdrop-blur-md text-xs border border-white/10">Sound Effects</span>
                 </div>
               </div>
@@ -92,9 +100,9 @@ export default function Welcome() {
 
         {/* Features Grid */}
         <div className="mt-32 grid md:grid-cols-3 gap-8">
-          <Card className="bg-card/50 border-none shadow-sm hover:shadow-md transition-all hover:-translate-y-1">
+          <Card className="bg-card/50 border-none shadow-sm hover:shadow-md transition-all hover:-translate-y-1 group">
             <CardContent className="p-8 space-y-4">
-              <div className="w-12 h-12 rounded-2xl bg-primary/10 flex items-center justify-center text-primary">
+              <div className="w-12 h-12 rounded-2xl bg-primary/10 flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-primary-foreground transition-colors">
                 <Mic className="w-6 h-6" />
               </div>
               <h3 className="text-xl font-serif font-semibold">EchoSync™ Personalization</h3>
@@ -104,9 +112,9 @@ export default function Welcome() {
             </CardContent>
           </Card>
 
-          <Card className="bg-card/50 border-none shadow-sm hover:shadow-md transition-all hover:-translate-y-1">
+          <Card className="bg-card/50 border-none shadow-sm hover:shadow-md transition-all hover:-translate-y-1 group">
             <CardContent className="p-8 space-y-4">
-              <div className="w-12 h-12 rounded-2xl bg-secondary flex items-center justify-center text-secondary-foreground">
+              <div className="w-12 h-12 rounded-2xl bg-secondary flex items-center justify-center text-secondary-foreground group-hover:bg-secondary/80 transition-colors">
                 <Music className="w-6 h-6" />
               </div>
               <h3 className="text-xl font-serif font-semibold">Expressive Sound Board</h3>
@@ -116,9 +124,33 @@ export default function Welcome() {
             </CardContent>
           </Card>
 
-          <Card className="bg-card/50 border-none shadow-sm hover:shadow-md transition-all hover:-translate-y-1">
+          <Card className="bg-card/50 border-none shadow-sm hover:shadow-md transition-all hover:-translate-y-1 group">
             <CardContent className="p-8 space-y-4">
-              <div className="w-12 h-12 rounded-2xl bg-orange-100 flex items-center justify-center text-orange-600">
+              <div className="w-12 h-12 rounded-2xl bg-orange-100 flex items-center justify-center text-orange-600 group-hover:bg-orange-200 transition-colors">
+                <Brain className="w-6 h-6" />
+              </div>
+              <h3 className="text-xl font-serif font-semibold">The Synapse</h3>
+              <p className="text-muted-foreground leading-relaxed">
+                Expand your vocabulary and confidence with daily micro-lessons and grammar facts.
+              </p>
+            </CardContent>
+          </Card>
+
+           <Card className="bg-card/50 border-none shadow-sm hover:shadow-md transition-all hover:-translate-y-1 group">
+            <CardContent className="p-8 space-y-4">
+              <div className="w-12 h-12 rounded-2xl bg-blue-100 flex items-center justify-center text-blue-600 group-hover:bg-blue-200 transition-colors">
+                <Activity className="w-6 h-6" />
+              </div>
+              <h3 className="text-xl font-serif font-semibold">LED Wearable</h3>
+              <p className="text-muted-foreground leading-relaxed">
+                Visual cues on your wearable device to signal intent before you even speak.
+              </p>
+            </CardContent>
+          </Card>
+
+           <Card className="bg-card/50 border-none shadow-sm hover:shadow-md transition-all hover:-translate-y-1 group">
+            <CardContent className="p-8 space-y-4">
+              <div className="w-12 h-12 rounded-2xl bg-purple-100 flex items-center justify-center text-purple-600 group-hover:bg-purple-200 transition-colors">
                 <Globe className="w-6 h-6" />
               </div>
               <h3 className="text-xl font-serif font-semibold">Multi-Language Support</h3>
