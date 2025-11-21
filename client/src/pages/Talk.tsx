@@ -100,6 +100,8 @@ export default function Talk() {
     { icon: Coffee, label: "I need water" },
     { icon: ThumbsUp, label: "Thank you" },
   ]);
+  const [newPhrase, setNewPhrase] = useState("");
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
 
   // Get translated word grids
   const MAIN_WORDS_GRID = MAIN_WORDS_GRID_EN.map(w => ({ 
@@ -120,9 +122,6 @@ export default function Talk() {
     ...p,
     label: getWordTranslation(language, p.label),
   }));
-  
-  const [newPhrase, setNewPhrase] = useState("");
-  const textareaRef = useRef<HTMLTextAreaElement>(null);
 
   const handleSpeak = () => {
     if (isSpeaking) {
@@ -258,7 +257,7 @@ export default function Talk() {
                         : "bg-card text-muted-foreground border-border hover:bg-accent"
                     )}
                   >
-                    ABC
+                    {t('talk.abc')}
                   </button>
                   <button 
                     onClick={() => setActiveGrid('secondary')}
@@ -269,7 +268,7 @@ export default function Talk() {
                         : "bg-card text-muted-foreground border-border hover:bg-accent"
                     )}
                   >
-                    123 & ?
+                    {t('talk.numbers')}
                   </button>
                </div>
 
@@ -291,9 +290,9 @@ export default function Talk() {
 
             {/* Quick Phrases */}
             <div className="flex flex-col">
-              <h3 className="text-xs font-bold uppercase tracking-widest text-muted-foreground mb-2">Quick Phrases</h3>
+              <h3 className="text-xs font-bold uppercase tracking-widest text-muted-foreground mb-2">{t('talk.quickPhrases')}</h3>
               <div className="flex gap-2 flex-wrap">
-                {customPhrases.map((phrase, idx) => (
+                {translatedPhrases.map((phrase, idx) => (
                   <Button 
                     key={idx} 
                     variant="outline" 
@@ -312,7 +311,7 @@ export default function Talk() {
 
             {/* Sound Board */}
             <div className="flex flex-col">
-              <h3 className="text-xs font-bold uppercase tracking-widest text-muted-foreground mb-2">Sound Board</h3>
+              <h3 className="text-xs font-bold uppercase tracking-widest text-muted-foreground mb-2">{t('talk.soundBoard')}</h3>
               <div className="grid grid-cols-2 gap-2">
                 {SOUND_EFFECTS.map((effect) => (
                   <Button 

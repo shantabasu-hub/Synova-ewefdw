@@ -7,6 +7,7 @@ import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { useTranslations } from "@/hooks/use-translations";
+import { getWordTranslation } from "@/lib/translations";
 import synapseHero from "@assets/generated_images/glowing_warm_neural_connections_representing_language_learning.png";
 
 const WORD_DATA = [
@@ -65,7 +66,7 @@ const ORIGINS = [
 ];
 
 export default function Synapse() {
-  const { t } = useTranslations();
+  const { t, language } = useTranslations();
   const [currentWordIdx, setCurrentWordIdx] = useState(0);
   const [openDialog, setOpenDialog] = useState<string | null>(null);
   const [quizAnswers, setQuizAnswers] = useState<number[]>([]);
@@ -136,8 +137,8 @@ export default function Synapse() {
           <div className="flex items-center gap-4">
             <div className="flex-1 max-w-xs">
               <div className="flex justify-between text-sm mb-2">
-                <span className="font-medium">Daily Goal</span>
-                <span className="text-muted-foreground">3/5 Lessons</span>
+                <span className="font-medium">{t('synapse.dailyGoal')}</span>
+                <span className="text-muted-foreground">3/5 {t('synapse.lessons')}</span>
               </div>
               <Progress value={60} className="h-2" />
             </div>
