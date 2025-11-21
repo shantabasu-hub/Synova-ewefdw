@@ -24,14 +24,24 @@ export function useSpeech() {
   const [isSpeaking, setIsSpeaking] = useState(false);
   const [settings, setSettings] = useState<VoiceSettings>(() => {
     const saved = localStorage.getItem('communisync-voice-settings');
-    return saved ? JSON.parse(saved) : {
+    const defaults = {
       pitch: 1,
       rate: 1,
       volume: 1,
       timbre: 1,
-      preset: 'natural',
+      preset: 'natural' as VoicePreset,
       lang: 'en-US'
     };
+    
+    if (saved) {
+      try {
+        const parsed = JSON.parse(saved);
+        return { ...defaults, ...parsed };
+      } catch (e) {
+        return defaults;
+      }
+    }
+    return defaults;
   });
 
   useEffect(() => {
