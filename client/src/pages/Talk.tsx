@@ -18,21 +18,68 @@ const SOUND_EFFECTS = [
   { id: "pfftt", label: "Pfftt", icon: Frown, text: "Pfft, whatever.", color: "bg-orange-50 text-orange-600 border-orange-200 hover:bg-orange-100 hover:border-orange-300" },
 ];
 
-// Main Words Grid (Core Vocabulary)
+// Main Words Grid (Core Vocabulary - Most Frequently Used)
 const MAIN_WORDS_GRID = [
+  // Pronouns
   { label: "I", color: "bg-yellow-100 text-yellow-800 hover:bg-yellow-200 border-yellow-200" },
   { label: "You", color: "bg-yellow-100 text-yellow-800 hover:bg-yellow-200 border-yellow-200" },
   { label: "We", color: "bg-yellow-100 text-yellow-800 hover:bg-yellow-200 border-yellow-200" },
+  { label: "They", color: "bg-yellow-100 text-yellow-800 hover:bg-yellow-200 border-yellow-200" },
+  { label: "It", color: "bg-yellow-100 text-yellow-800 hover:bg-yellow-200 border-yellow-200" },
+  { label: "This", color: "bg-yellow-100 text-yellow-800 hover:bg-yellow-200 border-yellow-200" },
+  
+  // Common Verbs
   { label: "Want", color: "bg-green-100 text-green-800 hover:bg-green-200 border-green-200" },
   { label: "Need", color: "bg-green-100 text-green-800 hover:bg-green-200 border-green-200" },
   { label: "Like", color: "bg-green-100 text-green-800 hover:bg-green-200 border-green-200" },
-  
-  { label: "Yes", color: "bg-emerald-100 text-emerald-800 hover:bg-emerald-200 border-emerald-200" },
-  { label: "No", color: "bg-red-100 text-red-800 hover:bg-red-200 border-red-200" },
-  { label: "Not", color: "bg-slate-100 text-slate-800 hover:bg-slate-200 border-slate-200" },
+  { label: "Love", color: "bg-green-100 text-green-800 hover:bg-green-200 border-green-200" },
   { label: "Go", color: "bg-green-100 text-green-800 hover:bg-green-200 border-green-200" },
   { label: "Have", color: "bg-green-100 text-green-800 hover:bg-green-200 border-green-200" },
   { label: "Help", color: "bg-green-100 text-green-800 hover:bg-green-200 border-green-200" },
+  { label: "See", color: "bg-green-100 text-green-800 hover:bg-green-200 border-green-200" },
+  { label: "Get", color: "bg-green-100 text-green-800 hover:bg-green-200 border-green-200" },
+  { label: "Do", color: "bg-green-100 text-green-800 hover:bg-green-200 border-green-200" },
+  { label: "Make", color: "bg-green-100 text-green-800 hover:bg-green-200 border-green-200" },
+  { label: "Come", color: "bg-green-100 text-green-800 hover:bg-green-200 border-green-200" },
+  
+  // Yes/No/Basic
+  { label: "Yes", color: "bg-emerald-100 text-emerald-800 hover:bg-emerald-200 border-emerald-200" },
+  { label: "No", color: "bg-red-100 text-red-800 hover:bg-red-200 border-red-200" },
+  { label: "Maybe", color: "bg-orange-100 text-orange-800 hover:bg-orange-200 border-orange-200" },
+  { label: "Not", color: "bg-slate-100 text-slate-800 hover:bg-slate-200 border-slate-200" },
+  { label: "Don't", color: "bg-slate-100 text-slate-800 hover:bg-slate-200 border-slate-200" },
+  { label: "Stop", color: "bg-red-100 text-red-800 hover:bg-red-200 border-red-200" },
+  
+  // Articles & Connectors
+  { label: "The", color: "bg-slate-100 text-slate-800 hover:bg-slate-200 border-slate-200" },
+  { label: "A", color: "bg-slate-100 text-slate-800 hover:bg-slate-200 border-slate-200" },
+  { label: "And", color: "bg-purple-100 text-purple-800 hover:bg-purple-200 border-purple-200" },
+  { label: "But", color: "bg-purple-100 text-purple-800 hover:bg-purple-200 border-purple-200" },
+  { label: "Or", color: "bg-purple-100 text-purple-800 hover:bg-purple-200 border-purple-200" },
+  
+  // Prepositions
+  { label: "To", color: "bg-blue-100 text-blue-800 hover:bg-blue-200 border-blue-200" },
+  { label: "In", color: "bg-blue-100 text-blue-800 hover:bg-blue-200 border-blue-200" },
+  { label: "On", color: "bg-blue-100 text-blue-800 hover:bg-blue-200 border-blue-200" },
+  { label: "At", color: "bg-blue-100 text-blue-800 hover:bg-blue-200 border-blue-200" },
+  { label: "For", color: "bg-blue-100 text-blue-800 hover:bg-blue-200 border-blue-200" },
+  { label: "With", color: "bg-blue-100 text-blue-800 hover:bg-blue-200 border-blue-200" },
+  { label: "From", color: "bg-blue-100 text-blue-800 hover:bg-blue-200 border-blue-200" },
+  { label: "By", color: "bg-blue-100 text-blue-800 hover:bg-blue-200 border-blue-200" },
+  
+  // Descriptors
+  { label: "Good", color: "bg-teal-100 text-teal-800 hover:bg-teal-200 border-teal-200" },
+  { label: "Bad", color: "bg-teal-100 text-teal-800 hover:bg-teal-200 border-teal-200" },
+  { label: "Big", color: "bg-teal-100 text-teal-800 hover:bg-teal-200 border-teal-200" },
+  { label: "Small", color: "bg-teal-100 text-teal-800 hover:bg-teal-200 border-teal-200" },
+  { label: "Happy", color: "bg-teal-100 text-teal-800 hover:bg-teal-200 border-teal-200" },
+  { label: "Sad", color: "bg-teal-100 text-teal-800 hover:bg-teal-200 border-teal-200" },
+  
+  // Polite Words
+  { label: "Please", color: "bg-pink-100 text-pink-800 hover:bg-pink-200 border-pink-200" },
+  { label: "Thanks", color: "bg-pink-100 text-pink-800 hover:bg-pink-200 border-pink-200" },
+  { label: "Sorry", color: "bg-pink-100 text-pink-800 hover:bg-pink-200 border-pink-200" },
+  { label: "Okay", color: "bg-pink-100 text-pink-800 hover:bg-pink-200 border-pink-200" },
 ];
 
 // Secondary Words Grid (Numbers, Time, Questions)
@@ -116,7 +163,7 @@ export default function Talk() {
       <div className="flex-1 flex flex-col gap-3 h-full">
         
         {/* TEXT INPUT */}
-        <div className="flex-[1.5] bg-card rounded-2xl shadow-sm border border-border/50 p-6 flex flex-col gap-4 relative overflow-hidden transition-all">
+        <div className="flex-[0.8] bg-card rounded-2xl shadow-sm border border-border/50 p-6 flex flex-col gap-4 relative overflow-hidden transition-all">
            <div className="absolute top-4 right-6 flex items-center gap-2">
               <span className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
                 {settings.lang === 'en-US' ? 'English (US)' : settings.lang}
@@ -159,122 +206,124 @@ export default function Talk() {
           </div>
         </div>
 
-        {/* Compact Word Grid */}
-        <div className="bg-card/50 rounded-xl border border-border/50 p-3">
-           <div className="flex gap-1 mb-2 absolute -top-3 left-4">
-              <button 
-                onClick={() => setActiveGrid('main')}
-                className={cn(
-                  "px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wide transition-all border",
-                  activeGrid === 'main' 
-                    ? "bg-primary text-primary-foreground border-primary" 
-                    : "bg-card text-muted-foreground border-border hover:bg-accent"
-                )}
-              >
-                ABC
-              </button>
-              <button 
-                onClick={() => setActiveGrid('secondary')}
-                className={cn(
-                  "px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wide transition-all border",
-                  activeGrid === 'secondary' 
-                    ? "bg-primary text-primary-foreground border-primary" 
-                    : "bg-card text-muted-foreground border-border hover:bg-accent"
-                )}
-              >
-                123 & ?
-              </button>
-           </div>
-
-           <div className="grid grid-cols-6 gap-1">
-             {currentGrid.map((item, idx) => (
-               <button
-                 key={idx}
-                 onClick={() => handleWordClick(item.label)}
-                 className={cn(
-                   "h-8 md:h-9 rounded-lg font-medium text-sm transition-all hover:scale-105 active:scale-95 border shadow-sm",
-                   item.color
-                 )}
-               >
-                 {item.label}
-               </button>
-             ))}
-           </div>
-        </div>
-
-        {/* Quick Phrases */}
-        <div className="h-24 flex flex-col">
-          <div className="flex justify-between items-center mb-2">
-             <h3 className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Quick Phrases</h3>
-             <Dialog>
-               <DialogTrigger asChild>
-                 <Button variant="ghost" size="sm" className="h-6 text-xs text-primary hover:text-primary hover:bg-primary/10">
-                   <Plus className="w-4 h-4 mr-1" /> Add
-                 </Button>
-               </DialogTrigger>
-               <DialogContent>
-                 <DialogHeader>
-                   <DialogTitle>Add Custom Phrase</DialogTitle>
-                 </DialogHeader>
-                 <Input 
-                    placeholder="Enter phrase..." 
-                    value={newPhrase} 
-                    onChange={(e) => setNewPhrase(e.target.value)} 
-                    onKeyDown={(e) => e.key === 'Enter' && handleAddPhrase()}
-                  />
-                 <DialogFooter>
-                   <Button onClick={handleAddPhrase}>Add</Button>
-                 </DialogFooter>
-               </DialogContent>
-             </Dialog>
-          </div>
-          <ScrollArea className="flex-1 w-full rounded-lg">
-            <div className="flex gap-2 pb-2">
-              {customPhrases.map((phrase, idx) => (
-                <Button 
-                  key={idx} 
-                  variant="outline" 
-                  className="h-full flex-shrink-0 flex flex-col gap-2 rounded-lg border border-border/50 hover:border-primary/50 hover:bg-primary/5 transition-all p-2 min-w-[80px]"
-                  onClick={() => {
-                    setText(phrase.label);
-                    speak(phrase.label);
-                  }}
-                >
-                  <phrase.icon className="w-5 h-5 text-primary" />
-                  <span className="text-xs font-medium text-center leading-tight line-clamp-2">{phrase.label}</span>
-                </Button>
-              ))}
+        {/* SCROLLABLE SECTION: Quick Phrases + Word Grid + Sound Board */}
+        <ScrollArea className="flex-1 rounded-xl">
+          <div className="pr-4 space-y-4">
+            
+            {/* Quick Phrases Add Button */}
+            <div className="flex justify-between items-center">
+              <h3 className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Add Custom Phrase</h3>
+              <Dialog>
+                <DialogTrigger asChild>
+                  <Button variant="ghost" size="sm" className="h-6 text-xs text-primary hover:text-primary hover:bg-primary/10">
+                    <Plus className="w-4 h-4 mr-1" /> Add Phrase
+                  </Button>
+                </DialogTrigger>
+                <DialogContent>
+                  <DialogHeader>
+                    <DialogTitle>Add Custom Phrase</DialogTitle>
+                  </DialogHeader>
+                  <Input 
+                     placeholder="Enter phrase..." 
+                     value={newPhrase} 
+                     onChange={(e) => setNewPhrase(e.target.value)} 
+                     onKeyDown={(e) => e.key === 'Enter' && handleAddPhrase()}
+                   />
+                  <DialogFooter>
+                    <Button onClick={handleAddPhrase}>Add</Button>
+                  </DialogFooter>
+                </DialogContent>
+              </Dialog>
             </div>
-          </ScrollArea>
-        </div>
+
+            {/* Word Grid */}
+            <div className="bg-card/50 rounded-xl border border-border/50 p-4">
+               <div className="flex gap-1 mb-3">
+                  <button 
+                    onClick={() => setActiveGrid('main')}
+                    className={cn(
+                      "px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wide transition-all border",
+                      activeGrid === 'main' 
+                        ? "bg-primary text-primary-foreground border-primary" 
+                        : "bg-card text-muted-foreground border-border hover:bg-accent"
+                    )}
+                  >
+                    ABC
+                  </button>
+                  <button 
+                    onClick={() => setActiveGrid('secondary')}
+                    className={cn(
+                      "px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wide transition-all border",
+                      activeGrid === 'secondary' 
+                        ? "bg-primary text-primary-foreground border-primary" 
+                        : "bg-card text-muted-foreground border-border hover:bg-accent"
+                    )}
+                  >
+                    123 & ?
+                  </button>
+               </div>
+
+               <div className="grid grid-cols-5 gap-2">
+                 {currentGrid.map((item, idx) => (
+                   <button
+                     key={idx}
+                     onClick={() => handleWordClick(item.label)}
+                     className={cn(
+                       "h-10 rounded-lg font-medium text-sm transition-all hover:scale-105 active:scale-95 border shadow-sm",
+                       item.color
+                     )}
+                   >
+                     {item.label}
+                   </button>
+                 ))}
+               </div>
+            </div>
+
+            {/* Quick Phrases */}
+            <div className="flex flex-col">
+              <h3 className="text-xs font-bold uppercase tracking-widest text-muted-foreground mb-2">Quick Phrases</h3>
+              <div className="flex gap-2 flex-wrap">
+                {customPhrases.map((phrase, idx) => (
+                  <Button 
+                    key={idx} 
+                    variant="outline" 
+                    className="flex flex-col gap-2 rounded-lg border border-border/50 hover:border-primary/50 hover:bg-primary/5 transition-all p-2 min-w-[90px] h-20"
+                    onClick={() => {
+                      setText(phrase.label);
+                      speak(phrase.label);
+                    }}
+                  >
+                    <phrase.icon className="w-5 h-5 text-primary" />
+                    <span className="text-xs font-medium text-center leading-tight line-clamp-2">{phrase.label}</span>
+                  </Button>
+                ))}
+              </div>
+            </div>
+
+            {/* Sound Board */}
+            <div className="flex flex-col">
+              <h3 className="text-xs font-bold uppercase tracking-widest text-muted-foreground mb-2">Sound Board</h3>
+              <div className="grid grid-cols-2 gap-2">
+                {SOUND_EFFECTS.map((effect) => (
+                  <Button 
+                    key={effect.id}
+                    variant="outline"
+                    className={cn(
+                      "h-16 flex flex-col items-center justify-center gap-2 px-3 rounded-lg border transition-all duration-200 hover:scale-[1.02]",
+                      effect.color
+                    )}
+                    onClick={() => playSoundEffect(effect)}
+                  >
+                    <effect.icon className="w-5 h-5" />
+                    <span className="text-xs font-serif font-medium">{effect.label}</span>
+                  </Button>
+                ))}
+              </div>
+            </div>
+          </div>
+        </ScrollArea>
       </div>
 
-      {/* RIGHT COLUMN: Sound Board */}
-      <div className="lg:w-64 h-full flex flex-col gap-3">
-        <Card className="h-full border-border/50 bg-card/50 shadow-sm p-4 flex flex-col">
-          <div className="flex items-center gap-2 mb-4">
-            <Smile className="w-4 h-4 text-primary" />
-            <h3 className="text-xs font-bold uppercase tracking-widest">Sound Board</h3>
-          </div>
-          
-          <div className="grid grid-cols-1 gap-2 flex-1 content-start">
-            {SOUND_EFFECTS.map((effect) => (
-              <Button 
-                key={effect.id}
-                variant="outline"
-                className={cn(
-                  "h-20 flex flex-row items-center justify-start gap-3 px-4 rounded-lg border transition-all duration-200 hover:scale-[1.02]",
-                  effect.color
-                )}
-                onClick={() => playSoundEffect(effect)}
-              >
-                <effect.icon className="w-6 h-6 flex-shrink-0" />
-                <span className="text-sm font-serif font-medium">{effect.label}</span>
-              </Button>
-            ))}
-          </div>
-        </Card>
-      </div>
     </div>
   );
 }
