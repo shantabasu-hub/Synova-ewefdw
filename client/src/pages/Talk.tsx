@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from "react";
-import { Mic, Play, Volume2, Smile, Frown, Laugh, Meh, Heart, ThumbsUp, Coffee, Clock, Sun, Moon, Plus, X, Trash2, Keyboard, MessageSquare } from "lucide-react";
+import { Mic, Play, Volume2, Smile, Frown, Laugh, Meh, Heart, ThumbsUp, Coffee, Clock, Sun, Moon, Plus, X, Trash2, Keyboard, MessageSquare, Delete } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from "@/components/ui/dialog";
@@ -18,18 +18,41 @@ const SOUND_EFFECTS = [
   { id: "pfftt", label: "Pfftt", icon: Frown, text: "Pfft, whatever.", color: "bg-orange-50 text-orange-600 border-orange-200 hover:bg-orange-100 hover:border-orange-300" },
 ];
 
-const QUICK_WORDS = {
-  "Articles": ["the", "a", "an", "that", "this"],
-  "Connect": ["and", "but", "because", "so", "if"],
-  "Position": ["in", "on", "at", "to", "for", "with"],
-  "Action": ["want", "need", "like", "go", "have"],
-  "People": ["I", "you", "we", "they", "he", "she"]
-};
+// AAC-style color coding for better visual scanning
+// Yellow: Pronouns/People, Green: Verbs/Actions, Blue: Adjectives/Prepositions, Orange: Nouns, Grey: Small words
+const QUICK_WORDS_GRID = [
+  { label: "I", color: "bg-yellow-100 text-yellow-800 hover:bg-yellow-200 border-yellow-200" },
+  { label: "You", color: "bg-yellow-100 text-yellow-800 hover:bg-yellow-200 border-yellow-200" },
+  { label: "We", color: "bg-yellow-100 text-yellow-800 hover:bg-yellow-200 border-yellow-200" },
+  { label: "Want", color: "bg-green-100 text-green-800 hover:bg-green-200 border-green-200" },
+  { label: "Need", color: "bg-green-100 text-green-800 hover:bg-green-200 border-green-200" },
+  { label: "Like", color: "bg-green-100 text-green-800 hover:bg-green-200 border-green-200" },
+  
+  { label: "Yes", color: "bg-emerald-100 text-emerald-800 hover:bg-emerald-200 border-emerald-200" },
+  { label: "No", color: "bg-red-100 text-red-800 hover:bg-red-200 border-red-200" },
+  { label: "Not", color: "bg-slate-100 text-slate-800 hover:bg-slate-200 border-slate-200" },
+  { label: "Go", color: "bg-green-100 text-green-800 hover:bg-green-200 border-green-200" },
+  { label: "Have", color: "bg-green-100 text-green-800 hover:bg-green-200 border-green-200" },
+  { label: "Help", color: "bg-green-100 text-green-800 hover:bg-green-200 border-green-200" },
+
+  { label: "The", color: "bg-slate-100 text-slate-800 hover:bg-slate-200 border-slate-200" },
+  { label: "A", color: "bg-slate-100 text-slate-800 hover:bg-slate-200 border-slate-200" },
+  { label: "To", color: "bg-blue-100 text-blue-800 hover:bg-blue-200 border-blue-200" },
+  { label: "In", color: "bg-blue-100 text-blue-800 hover:bg-blue-200 border-blue-200" },
+  { label: "For", color: "bg-blue-100 text-blue-800 hover:bg-blue-200 border-blue-200" },
+  { label: "With", color: "bg-blue-100 text-blue-800 hover:bg-blue-200 border-blue-200" },
+
+  { label: "And", color: "bg-purple-100 text-purple-800 hover:bg-purple-200 border-purple-200" },
+  { label: "But", color: "bg-purple-100 text-purple-800 hover:bg-purple-200 border-purple-200" },
+  { label: "Because", color: "bg-purple-100 text-purple-800 hover:bg-purple-200 border-purple-200" },
+  { label: "Good", color: "bg-blue-100 text-blue-800 hover:bg-blue-200 border-blue-200" },
+  { label: "Bad", color: "bg-blue-100 text-blue-800 hover:bg-blue-200 border-blue-200" },
+  { label: "Stop", color: "bg-red-100 text-red-800 hover:bg-red-200 border-red-200" },
+];
 
 export default function Talk() {
   const { speak, stop, isSpeaking, settings } = useSpeech();
   const [text, setText] = useState("");
-  const [showKeyboard, setShowKeyboard] = useState(false);
   const [customPhrases, setCustomPhrases] = useState<{icon: any, label: string}[]>([
     { icon: Sun, label: "Good Morning" },
     { icon: Moon, label: "Good Night" },
@@ -80,10 +103,10 @@ export default function Talk() {
     <div className="h-[calc(100vh-2rem)] flex flex-col lg:flex-row gap-6 p-4 md:p-6 max-w-[1600px] mx-auto">
       
       {/* LEFT COLUMN: Chat & Input */}
-      <div className="flex-1 flex flex-col gap-6 h-full">
+      <div className="flex-1 flex flex-col gap-4 h-full">
         
         {/* Input Area */}
-        <div className="flex-1 bg-card rounded-[2rem] shadow-sm border border-border/50 p-6 md:p-8 flex flex-col gap-4 relative overflow-hidden transition-all">
+        <div className="flex-[2] bg-card rounded-[2rem] shadow-sm border border-border/50 p-6 md:p-8 flex flex-col gap-4 relative overflow-hidden transition-all">
            <div className="absolute top-4 right-6 flex items-center gap-2">
               <span className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
                 {settings.lang === 'en-US' ? 'English (US)' : settings.lang}
@@ -98,50 +121,17 @@ export default function Talk() {
             value={text}
             onChange={(e) => setText(e.target.value)}
           />
-          
-          {/* Keyboard Word Suggestions Bar */}
-          {showKeyboard && (
-            <div className="flex flex-col gap-2 py-4 border-t border-border/10 animate-in slide-in-from-bottom-4 fade-in">
-              <div className="flex gap-2 overflow-x-auto pb-2 no-scrollbar">
-                {Object.entries(QUICK_WORDS).map(([category, words]) => (
-                  <div key={category} className="flex gap-1 px-2 border-r border-border/20 last:border-0 shrink-0">
-                    {words.map(word => (
-                      <Button
-                        key={word}
-                        variant="ghost"
-                        size="sm"
-                        className="h-8 px-3 rounded-lg bg-secondary/30 hover:bg-primary/20 hover:text-primary font-normal"
-                        onClick={() => handleWordClick(word)}
-                      >
-                        {word}
-                      </Button>
-                    ))}
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
 
           <div className="flex justify-between items-end pt-4 border-t border-border/10">
-            <div className="flex gap-2">
-               <Button 
-                variant={showKeyboard ? "secondary" : "ghost"}
-                size="icon" 
-                className="rounded-full"
-                onClick={() => setShowKeyboard(!showKeyboard)}
-               >
-                <Keyboard className="w-5 h-5" />
-              </Button>
-               <Button 
-                variant="ghost" 
-                size="icon" 
-                className="rounded-full text-muted-foreground hover:text-destructive hover:bg-destructive/10"
-                onClick={() => setText("")}
-                disabled={!text}
-               >
-                <Trash2 className="w-5 h-5" />
-              </Button>
-            </div>
+             <Button 
+              variant="ghost" 
+              size="icon" 
+              className="rounded-full text-muted-foreground hover:text-destructive hover:bg-destructive/10"
+              onClick={() => setText("")}
+              disabled={!text}
+             >
+              <Trash2 className="w-5 h-5" />
+            </Button>
             <Button 
               size="lg" 
               onClick={handleSpeak}
@@ -161,8 +151,26 @@ export default function Talk() {
           </div>
         </div>
 
+        {/* Communication Board (AAC Style Word Grid) */}
+        <div className="bg-card/50 rounded-2xl border border-border/50 p-4">
+           <div className="grid grid-cols-6 gap-2">
+             {QUICK_WORDS_GRID.map((item, idx) => (
+               <button
+                 key={idx}
+                 onClick={() => handleWordClick(item.label)}
+                 className={cn(
+                   "h-12 md:h-14 rounded-xl font-medium text-base md:text-lg transition-all hover:scale-105 active:scale-95 border shadow-sm",
+                   item.color
+                 )}
+               >
+                 {item.label}
+               </button>
+             ))}
+           </div>
+        </div>
+
         {/* Quick Phrases */}
-        <div className="h-48 xl:h-56 flex flex-col">
+        <div className="h-40 xl:h-48 flex flex-col">
           <div className="flex justify-between items-center mb-3 px-1">
              <h3 className="text-sm font-bold uppercase tracking-widest text-muted-foreground">Quick Phrases</h3>
              <Dialog>
@@ -192,14 +200,14 @@ export default function Talk() {
                 <Button 
                   key={idx} 
                   variant="outline" 
-                  className="h-24 flex flex-col gap-2 rounded-2xl border-2 border-border/50 hover:border-primary/50 hover:bg-primary/5 transition-all whitespace-normal p-2"
+                  className="h-20 flex flex-col gap-2 rounded-2xl border-2 border-border/50 hover:border-primary/50 hover:bg-primary/5 transition-all whitespace-normal p-2"
                   onClick={() => {
                     setText(phrase.label);
                     speak(phrase.label);
                   }}
                 >
-                  <phrase.icon className="w-6 h-6 mb-1 opacity-50 text-primary" />
-                  <span className="text-sm font-medium text-center leading-tight line-clamp-2">{phrase.label}</span>
+                  <phrase.icon className="w-5 h-5 mb-1 opacity-50 text-primary" />
+                  <span className="text-xs font-medium text-center leading-tight line-clamp-2">{phrase.label}</span>
                 </Button>
               ))}
             </div>
