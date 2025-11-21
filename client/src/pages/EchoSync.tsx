@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
-import { Mic, Volume2, Sliders, Play, Sparkles, Save, Globe, Radio, Smile, Meh, Zap, Heart } from "lucide-react";
+import { Mic, Volume2, Sliders, Play, Sparkles, Save, Globe, Radio, Smile, Meh, Zap, Heart, Music, Speaker } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Slider } from "@/components/ui/slider";
@@ -97,34 +97,74 @@ export default function EchoSync() {
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-8">
-              <div className="space-y-4">
-                <div className="flex justify-between items-center">
-                  <Label className="text-base">Pitch</Label>
-                  <span className="text-sm font-mono text-muted-foreground">{settings.pitch.toFixed(2)}x</span>
+              <div className="grid md:grid-cols-2 gap-8">
+                {/* Pitch */}
+                <div className="space-y-4">
+                  <div className="flex justify-between items-center">
+                    <Label className="text-base">Pitch</Label>
+                    <span className="text-sm font-mono text-muted-foreground">{settings.pitch.toFixed(2)}x</span>
+                  </div>
+                  <Slider 
+                    value={[settings.pitch]} 
+                    min={0.5} 
+                    max={2} 
+                    step={0.05} 
+                    onValueChange={([val]) => setSettings(s => ({ ...s, pitch: val }))}
+                    className="py-4"
+                  />
                 </div>
-                <Slider 
-                  value={[settings.pitch]} 
-                  min={0.5} 
-                  max={2} 
-                  step={0.05} 
-                  onValueChange={([val]) => setSettings(s => ({ ...s, pitch: val }))}
-                  className="py-4"
-                />
-              </div>
 
-              <div className="space-y-4">
-                <div className="flex justify-between items-center">
-                  <Label className="text-base">Speed</Label>
-                  <span className="text-sm font-mono text-muted-foreground">{settings.rate.toFixed(2)}x</span>
+                {/* Speed */}
+                <div className="space-y-4">
+                  <div className="flex justify-between items-center">
+                    <Label className="text-base">Speed</Label>
+                    <span className="text-sm font-mono text-muted-foreground">{settings.rate.toFixed(2)}x</span>
+                  </div>
+                  <Slider 
+                    value={[settings.rate]} 
+                    min={0.5} 
+                    max={2} 
+                    step={0.05} 
+                    onValueChange={([val]) => setSettings(s => ({ ...s, rate: val }))}
+                    className="py-4"
+                  />
                 </div>
-                <Slider 
-                  value={[settings.rate]} 
-                  min={0.5} 
-                  max={2} 
-                  step={0.05} 
-                  onValueChange={([val]) => setSettings(s => ({ ...s, rate: val }))}
-                  className="py-4"
-                />
+
+                {/* Loudness */}
+                <div className="space-y-4">
+                  <div className="flex justify-between items-center">
+                    <Label className="text-base flex items-center gap-2"><Speaker className="w-4 h-4"/> Loudness</Label>
+                    <span className="text-sm font-mono text-muted-foreground">{(settings.volume * 100).toFixed(0)}%</span>
+                  </div>
+                  <Slider 
+                    value={[settings.volume]} 
+                    min={0} 
+                    max={1} 
+                    step={0.05} 
+                    onValueChange={([val]) => setSettings(s => ({ ...s, volume: val }))}
+                    className="py-4"
+                  />
+                </div>
+
+                {/* Timbre */}
+                <div className="space-y-4">
+                  <div className="flex justify-between items-center">
+                    <Label className="text-base flex items-center gap-2"><Music className="w-4 h-4"/> Timbre</Label>
+                    <span className="text-sm font-mono text-muted-foreground">{settings.timbre.toFixed(1)}</span>
+                  </div>
+                  <Slider 
+                    value={[settings.timbre]} 
+                    min={0.5} 
+                    max={1.5} 
+                    step={0.1} 
+                    onValueChange={([val]) => setSettings(s => ({ ...s, timbre: val }))}
+                    className="py-4"
+                  />
+                   <div className="flex justify-between text-xs text-muted-foreground px-1">
+                    <span>Darker</span>
+                    <span>Brighter</span>
+                  </div>
+                </div>
               </div>
             </CardContent>
           </Card>

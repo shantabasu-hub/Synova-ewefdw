@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from "react";
-import { Mic, Play, Volume2, Smile, Frown, Laugh, Meh, Heart, ThumbsUp, Coffee, Clock, Sun, Moon, Plus, X, Trash2, Keyboard, MessageSquare, Delete } from "lucide-react";
+import { Mic, Play, Volume2, Smile, Frown, Laugh, Meh, Heart, ThumbsUp, Coffee, Clock, Sun, Moon, Plus, X, Trash2, Keyboard, MessageSquare, Delete, Grid, Hash, CaseUpper } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from "@/components/ui/dialog";
@@ -18,9 +18,8 @@ const SOUND_EFFECTS = [
   { id: "pfftt", label: "Pfftt", icon: Frown, text: "Pfft, whatever.", color: "bg-orange-50 text-orange-600 border-orange-200 hover:bg-orange-100 hover:border-orange-300" },
 ];
 
-// AAC-style color coding for better visual scanning
-// Yellow: Pronouns/People, Green: Verbs/Actions, Blue: Adjectives/Prepositions, Orange: Nouns, Grey: Small words
-const QUICK_WORDS_GRID = [
+// Main Words Grid (Core Vocabulary)
+const MAIN_WORDS_GRID = [
   { label: "I", color: "bg-yellow-100 text-yellow-800 hover:bg-yellow-200 border-yellow-200" },
   { label: "You", color: "bg-yellow-100 text-yellow-800 hover:bg-yellow-200 border-yellow-200" },
   { label: "We", color: "bg-yellow-100 text-yellow-800 hover:bg-yellow-200 border-yellow-200" },
@@ -50,9 +49,44 @@ const QUICK_WORDS_GRID = [
   { label: "Stop", color: "bg-red-100 text-red-800 hover:bg-red-200 border-red-200" },
 ];
 
+// Secondary Words Grid (Numbers, Time, Questions)
+const SECONDARY_WORDS_GRID = [
+  { label: "1", color: "bg-orange-100 text-orange-800 hover:bg-orange-200 border-orange-200" },
+  { label: "2", color: "bg-orange-100 text-orange-800 hover:bg-orange-200 border-orange-200" },
+  { label: "3", color: "bg-orange-100 text-orange-800 hover:bg-orange-200 border-orange-200" },
+  { label: "4", color: "bg-orange-100 text-orange-800 hover:bg-orange-200 border-orange-200" },
+  { label: "5", color: "bg-orange-100 text-orange-800 hover:bg-orange-200 border-orange-200" },
+  { label: "6", color: "bg-orange-100 text-orange-800 hover:bg-orange-200 border-orange-200" },
+  
+  { label: "Now", color: "bg-teal-100 text-teal-800 hover:bg-teal-200 border-teal-200" },
+  { label: "Later", color: "bg-teal-100 text-teal-800 hover:bg-teal-200 border-teal-200" },
+  { label: "Today", color: "bg-teal-100 text-teal-800 hover:bg-teal-200 border-teal-200" },
+  { label: "Tomorrow", color: "bg-teal-100 text-teal-800 hover:bg-teal-200 border-teal-200" },
+  { label: "Yesterday", color: "bg-teal-100 text-teal-800 hover:bg-teal-200 border-teal-200" },
+  { label: "Soon", color: "bg-teal-100 text-teal-800 hover:bg-teal-200 border-teal-200" },
+
+  { label: "Who", color: "bg-indigo-100 text-indigo-800 hover:bg-indigo-200 border-indigo-200" },
+  { label: "What", color: "bg-indigo-100 text-indigo-800 hover:bg-indigo-200 border-indigo-200" },
+  { label: "Where", color: "bg-indigo-100 text-indigo-800 hover:bg-indigo-200 border-indigo-200" },
+  { label: "When", color: "bg-indigo-100 text-indigo-800 hover:bg-indigo-200 border-indigo-200" },
+  { label: "Why", color: "bg-indigo-100 text-indigo-800 hover:bg-indigo-200 border-indigo-200" },
+  { label: "How", color: "bg-indigo-100 text-indigo-800 hover:bg-indigo-200 border-indigo-200" },
+
+  { label: "Monday", color: "bg-slate-100 text-slate-800 hover:bg-slate-200 border-slate-200" },
+  { label: "Friday", color: "bg-slate-100 text-slate-800 hover:bg-slate-200 border-slate-200" },
+  { label: "Morning", color: "bg-slate-100 text-slate-800 hover:bg-slate-200 border-slate-200" },
+  { label: "Night", color: "bg-slate-100 text-slate-800 hover:bg-slate-200 border-slate-200" },
+  { label: "Please", color: "bg-green-100 text-green-800 hover:bg-green-200 border-green-200" },
+  { label: "Thanks", color: "bg-green-100 text-green-800 hover:bg-green-200 border-green-200" },
+];
+
+type GridPage = 'main' | 'secondary';
+
 export default function Talk() {
   const { speak, stop, isSpeaking, settings } = useSpeech();
   const [text, setText] = useState("");
+  const [activeGrid, setActiveGrid] = useState<GridPage>('main');
+  
   const [customPhrases, setCustomPhrases] = useState<{icon: any, label: string}[]>([
     { icon: Sun, label: "Good Morning" },
     { icon: Moon, label: "Good Night" },
@@ -98,6 +132,8 @@ export default function Talk() {
        textareaRef.current.setSelectionRange(textareaRef.current.value.length, textareaRef.current.value.length);
     }
   }, [text]);
+
+  const currentGrid = activeGrid === 'main' ? MAIN_WORDS_GRID : SECONDARY_WORDS_GRID;
 
   return (
     <div className="h-[calc(100vh-2rem)] flex flex-col lg:flex-row gap-6 p-4 md:p-6 max-w-[1600px] mx-auto">
@@ -152,14 +188,40 @@ export default function Talk() {
         </div>
 
         {/* Communication Board (AAC Style Word Grid) */}
-        <div className="bg-card/50 rounded-2xl border border-border/50 p-4">
-           <div className="grid grid-cols-6 gap-2">
-             {QUICK_WORDS_GRID.map((item, idx) => (
+        <div className="bg-card/50 rounded-2xl border border-border/50 p-4 relative">
+           {/* Mode Switcher Tabs (Phone style) */}
+           <div className="absolute -top-3 left-6 flex gap-1">
+              <button 
+                onClick={() => setActiveGrid('main')}
+                className={cn(
+                  "px-4 py-1 rounded-full text-xs font-bold uppercase tracking-wide transition-all border",
+                  activeGrid === 'main' 
+                    ? "bg-primary text-primary-foreground border-primary" 
+                    : "bg-card text-muted-foreground border-border hover:bg-accent"
+                )}
+              >
+                ABC
+              </button>
+              <button 
+                onClick={() => setActiveGrid('secondary')}
+                className={cn(
+                  "px-4 py-1 rounded-full text-xs font-bold uppercase tracking-wide transition-all border",
+                  activeGrid === 'secondary' 
+                    ? "bg-primary text-primary-foreground border-primary" 
+                    : "bg-card text-muted-foreground border-border hover:bg-accent"
+                )}
+              >
+                123 & ?
+              </button>
+           </div>
+
+           <div className="grid grid-cols-6 gap-2 mt-2">
+             {currentGrid.map((item, idx) => (
                <button
                  key={idx}
                  onClick={() => handleWordClick(item.label)}
                  className={cn(
-                   "h-12 md:h-14 rounded-xl font-medium text-base md:text-lg transition-all hover:scale-105 active:scale-95 border shadow-sm",
+                   "h-12 md:h-14 rounded-xl font-medium text-base md:text-lg transition-all hover:scale-105 active:scale-95 border shadow-sm animate-in fade-in zoom-in duration-200",
                    item.color
                  )}
                >

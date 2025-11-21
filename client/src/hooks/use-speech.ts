@@ -6,16 +6,17 @@ type VoiceSettings = {
   pitch: number;
   rate: number;
   volume: number;
+  timbre: number; // Simulated via pitch/voice selection logic or subtle adjustments
   preset: VoicePreset;
   lang: string;
 };
 
 const PRESETS: Record<VoicePreset, Partial<VoiceSettings>> = {
-  natural: { pitch: 1.0, rate: 1.0 },
-  cheerful: { pitch: 1.2, rate: 1.1 },
-  serious: { pitch: 0.8, rate: 0.9 },
-  empathetic: { pitch: 1.0, rate: 0.85 },
-  energetic: { pitch: 1.1, rate: 1.2 }
+  natural: { pitch: 1.0, rate: 1.0, timbre: 1.0 },
+  cheerful: { pitch: 1.2, rate: 1.1, timbre: 1.1 },
+  serious: { pitch: 0.8, rate: 0.9, timbre: 0.9 },
+  empathetic: { pitch: 1.0, rate: 0.85, timbre: 1.0 },
+  energetic: { pitch: 1.1, rate: 1.2, timbre: 1.1 }
 };
 
 export function useSpeech() {
@@ -27,6 +28,7 @@ export function useSpeech() {
       pitch: 1,
       rate: 1,
       volume: 1,
+      timbre: 1,
       preset: 'natural',
       lang: 'en-US'
     };
@@ -57,7 +59,8 @@ export function useSpeech() {
       ...prev,
       preset,
       pitch: presetValues.pitch || 1,
-      rate: presetValues.rate || 1
+      rate: presetValues.rate || 1,
+      timbre: presetValues.timbre || 1
     }));
   }, []);
 
@@ -69,7 +72,10 @@ export function useSpeech() {
     const utterance = new SpeechSynthesisUtterance(text);
     const currentSettings = { ...settings, ...overrideSettings };
 
-    utterance.pitch = currentSettings.pitch;
+    // Web Speech API doesn't support 'timbre' directly. 
+    // We simulate it by combining pitch with the timbre modifier.
+    // A higher timbre setting pushes the pitch slightly higher to simulate 'brightness'.
+    utterance.pitch = currentSettings.pitch * (currentSettings.timbre > 1 ? 1 + (currentSettings.timbre - 1) * 0.2 : 1);
     utterance.rate = currentSettings.rate;
     utterance.volume = currentSettings.volume;
     utterance.lang = currentSettings.lang;
