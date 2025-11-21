@@ -7,6 +7,7 @@ import NotFound from "@/pages/not-found";
 import Welcome from "@/pages/Welcome";
 import Talk from "@/pages/Talk";
 import Synapse from "@/pages/Synapse";
+import EchoSync from "@/pages/EchoSync";
 import AppLayout from "@/layouts/AppLayout";
 
 function Router() {
@@ -17,6 +18,11 @@ function Router() {
       <Route path="/app">
         <AppLayout>
           <Talk />
+        </AppLayout>
+      </Route>
+      <Route path="/app/echosync">
+        <AppLayout>
+          <EchoSync />
         </AppLayout>
       </Route>
       <Route path="/app/synapse">
