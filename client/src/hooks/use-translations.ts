@@ -9,6 +9,14 @@ export function useTranslations() {
 
   useEffect(() => {
     localStorage.setItem('communisync-language', language);
+    // Set document language for proper text rendering
+    document.documentElement.lang = language;
+    // Set direction for RTL languages
+    if (language === 'ar') {
+      document.documentElement.dir = 'rtl';
+    } else {
+      document.documentElement.dir = 'ltr';
+    }
   }, [language]);
 
   const t = (key: string) => getTranslation(language, key);

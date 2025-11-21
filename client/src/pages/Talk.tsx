@@ -10,6 +10,7 @@ import { cn } from "@/lib/utils";
 import { useSpeech } from "@/hooks/use-speech";
 import { toast } from "@/hooks/use-toast";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { useTranslations } from "@/hooks/use-translations";
 
 const SOUND_EFFECTS = [
   { id: "laugh", label: "Laugh", icon: Laugh, text: "Hahaha! That is funny.", color: "bg-yellow-50 text-yellow-600 border-yellow-200 hover:bg-yellow-100 hover:border-yellow-300" },
@@ -102,6 +103,7 @@ type GridPage = 'main' | 'secondary';
 
 export default function Talk() {
   const { speak, stop, isSpeaking, settings } = useSpeech();
+  const { t } = useTranslations();
   const [text, setText] = useState("");
   const [activeGrid, setActiveGrid] = useState<GridPage>('main');
   const [customPhrases, setCustomPhrases] = useState<{icon: any, label: string}[]>([
@@ -174,7 +176,7 @@ export default function Talk() {
            <textarea
             ref={textareaRef}
             className="flex-1 w-full bg-transparent resize-none border-none focus:ring-0 text-3xl md:text-4xl font-serif placeholder:text-muted-foreground/60 outline-none leading-tight"
-            placeholder="Type to speak..."
+            placeholder={t('talk.typeToSpeak')}
             value={text}
             onChange={(e) => setText(e.target.value)}
             onKeyDown={handleKeyDown}
@@ -190,7 +192,7 @@ export default function Talk() {
              >
               <Trash2 className="w-5 h-5" />
             </Button>
-            <div className="text-xs text-muted-foreground">Press <kbd className="px-2 py-1 bg-muted rounded text-foreground font-mono">Enter</kbd> to speak</div>
+            <div className="text-xs text-muted-foreground">Press <kbd className="px-2 py-1 bg-muted rounded text-foreground font-mono">{t('talk.enter')}</kbd> to speak</div>
             <Button 
               size="lg" 
               onClick={handleSpeak}
@@ -201,7 +203,7 @@ export default function Talk() {
                   : "bg-primary hover:bg-primary/90 shadow-primary/25 hover:scale-105"
               )}
             >
-              {isSpeaking ? "Stop" : "Speak"}
+              {isSpeaking ? t('talk.stop') : t('talk.speak')}
             </Button>
           </div>
         </div>
