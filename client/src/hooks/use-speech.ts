@@ -1,11 +1,21 @@
 import { useState, useEffect, useCallback } from 'react';
 
+export type VoicePreset = 'natural' | 'cheerful' | 'serious' | 'empathetic' | 'energetic';
+
 type VoiceSettings = {
   pitch: number;
   rate: number;
   volume: number;
-  voiceURI: string | null;
+  preset: VoicePreset;
   lang: string;
+};
+
+const PRESETS: Record<VoicePreset, Partial<VoiceSettings>> = {
+  natural: { pitch: 1.0, rate: 1.0 },
+  cheerful: { pitch: 1.2, rate: 1.1 },
+  serious: { pitch: 0.8, rate: 0.9 },
+  empathetic: { pitch: 1.0, rate: 0.85 },
+  energetic: { pitch: 1.1, rate: 1.2 }
 };
 
 export function useSpeech() {
@@ -17,7 +27,7 @@ export function useSpeech() {
       pitch: 1,
       rate: 1,
       volume: 1,
-      voiceURI: null,
+      preset: 'natural',
       lang: 'en-US'
     };
   });
@@ -40,10 +50,20 @@ export function useSpeech() {
     localStorage.setItem('communisync-voice-settings', JSON.stringify(settings));
   }, [settings]);
 
+  // Apply preset values when preset changes
+  const applyPreset = useCallback((preset: VoicePreset) => {
+    const presetValues = PRESETS[preset];
+    setSettings(prev => ({
+      ...prev,
+      preset,
+      pitch: presetValues.pitch || 1,
+      rate: presetValues.rate || 1
+    }));
+  }, []);
+
   const speak = useCallback((text: string, overrideSettings?: Partial<VoiceSettings>) => {
     if (!text) return;
     
-    // Cancel current speech
     window.speechSynthesis.cancel();
 
     const utterance = new SpeechSynthesisUtterance(text);
@@ -54,10 +74,9 @@ export function useSpeech() {
     utterance.volume = currentSettings.volume;
     utterance.lang = currentSettings.lang;
 
-    if (currentSettings.voiceURI) {
-      const voice = voices.find(v => v.voiceURI === currentSettings.voiceURI);
-      if (voice) utterance.voice = voice;
-    }
+    // Find best matching voice for language
+    const voice = voices.find(v => v.lang === currentSettings.lang) || voices[0];
+    if (voice) utterance.voice = voice;
 
     utterance.onstart = () => setIsSpeaking(true);
     utterance.onend = () => setIsSpeaking(false);
@@ -77,6 +96,7 @@ export function useSpeech() {
     isSpeaking,
     voices,
     settings,
-    setSettings
+    setSettings,
+    applyPreset
   };
 }
