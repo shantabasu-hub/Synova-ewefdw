@@ -14,7 +14,7 @@ export default function Welcome() {
             <Sparkles className="w-4 h-4 text-primary-foreground" />
           </div>
           <span className="text-xl font-serif font-semibold tracking-tight text-foreground">
-            Synova
+            Aksham Dhwani Samwaad Sahayak
           </span>
         </div>
         <div className="flex items-center gap-4">
