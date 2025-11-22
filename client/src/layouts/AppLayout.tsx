@@ -59,7 +59,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
               <Sparkles className="w-4 h-4 text-primary-foreground" />
             </div>
             <span className="text-lg font-serif font-bold tracking-tight hidden md:block text-foreground bg-clip-text text-transparent bg-gradient-to-r from-primary to-primary/70">
-              Synova
+              Aksham Dhwani
             </span>
           </div>
 
