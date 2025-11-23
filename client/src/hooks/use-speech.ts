@@ -515,35 +515,19 @@ export function useSpeech() {
     });
   };
 
-  // Create wow effect - ascending "OOOOOOHH" with increasing pitch/volume/timbre, then drops
+  // Create wow effect - single "Wow!" exclamation
   const createWowEffect = (lang: string, voice?: SpeechSynthesisVoice) => {
     return new Promise<void>((resolve) => {
-      const segments = ['ooo', 'ooo', 'ohhh'];
-      const startPitch = 1.2;
-      const startVolume = 0.6;
+      const utterance = new SpeechSynthesisUtterance('Wow!');
+      utterance.pitch = 1.8; // Higher pitch for excitement
+      utterance.volume = 1.0; // Max volume
+      utterance.rate = 0.9; // Slightly slower for impact
+      utterance.lang = lang;
+      if (voice) utterance.voice = voice;
       
-      let delay = 0;
-      segments.forEach((sound, idx) => {
-        setTimeout(() => {
-          const utterance = new SpeechSynthesisUtterance(sound);
-          const factor = idx / (segments.length - 1);
-          // Pitch and timbre increase significantly toward the end
-          utterance.pitch = startPitch * (1 + factor * 1.5); // Ascends to 2.7x
-          // Volume increases dramatically
-          utterance.volume = Math.min(1, startVolume + factor * 0.9); // Reaches ~1.5, capped at 1
-          utterance.rate = 0.7; // Steady slow exhale
-          utterance.lang = lang;
-          if (voice) utterance.voice = voice;
-          
-          if (idx === segments.length - 1) {
-            utterance.onend = () => resolve();
-            utterance.onerror = () => resolve();
-          }
-          
-          window.speechSynthesis.speak(utterance);
-        }, delay);
-        delay += 150;
-      });
+      utterance.onend = () => resolve();
+      utterance.onerror = () => resolve();
+      window.speechSynthesis.speak(utterance);
     });
   };
 
