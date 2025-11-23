@@ -175,7 +175,7 @@ export const WORD_TRANSLATIONS: Record<Language, Record<string, string>> = {
 
 const translations: Record<Language, Record<string, string>> = {
   en: {
-    'app.title': 'Aksham Dhwani Samwaad Sahayak',
+    'app.title': 'Synova',
     'app.talk': 'Talk',
     'app.echosync': 'EchoSync',
     'app.synapse': 'Synapse',
@@ -249,7 +249,7 @@ const translations: Record<Language, Record<string, string>> = {
     'echosync.settingsUpdated': 'Your EchoSync settings have been updated.',
   },
   es: {
-    'app.title': 'Aksham Dhwani Samwaad Sahayak',
+    'app.title': 'Synova',
     'app.talk': 'Hablar',
     'app.echosync': 'EchoSync',
     'app.synapse': 'Sinapsis',
@@ -273,7 +273,7 @@ const translations: Record<Language, Record<string, string>> = {
     'synapse.dailyGoal': 'Objetivo Diario',
   },
   fr: {
-    'app.title': 'Aksham Dhwani Samwaad Sahayak',
+    'app.title': 'Synova',
     'app.talk': 'Parler',
     'app.echosync': 'EchoSync',
     'app.synapse': 'Synapse',
@@ -290,7 +290,7 @@ const translations: Record<Language, Record<string, string>> = {
     'synapse.dailyGoal': 'Objectif Quotidien',
   },
   de: {
-    'app.title': 'Aksham Dhwani Samwaad Sahayak',
+    'app.title': 'Synova',
     'app.talk': 'Sprechen',
     'app.echosync': 'EchoSync',
     'app.synapse': 'Synapse',
@@ -307,7 +307,7 @@ const translations: Record<Language, Record<string, string>> = {
     'synapse.dailyGoal': 'Tägliches Ziel',
   },
   pt: {
-    'app.title': 'Aksham Dhwani Samwaad Sahayak',
+    'app.title': 'Synova',
     'app.talk': 'Falar',
     'app.echosync': 'EchoSync',
     'app.synapse': 'Sinapse',
@@ -324,7 +324,7 @@ const translations: Record<Language, Record<string, string>> = {
     'synapse.dailyGoal': 'Meta Diária',
   },
   it: {
-    'app.title': 'Aksham Dhwani Samwaad Sahayak',
+    'app.title': 'Synova',
     'app.talk': 'Parla',
     'app.echosync': 'EchoSync',
     'app.synapse': 'Sinapsi',
@@ -341,7 +341,7 @@ const translations: Record<Language, Record<string, string>> = {
     'synapse.dailyGoal': 'Obiettivo Giornaliero',
   },
   'ja': {
-    'app.title': 'Aksham Dhwani Samwaad Sahayak',
+    'app.title': 'Synova',
     'app.talk': '話す',
     'app.echosync': 'エコーシンク',
     'app.synapse': 'シナプス',
@@ -358,7 +358,7 @@ const translations: Record<Language, Record<string, string>> = {
     'synapse.dailyGoal': '毎日の目標',
   },
   'zh-CN': {
-    'app.title': 'Aksham Dhwani Samwaad Sahayak',
+    'app.title': 'Synova',
     'app.talk': '说话',
     'app.echosync': '回声同步',
     'app.synapse': '突触',
@@ -375,7 +375,7 @@ const translations: Record<Language, Record<string, string>> = {
     'synapse.dailyGoal': '每日目标',
   },
   'zh-TW': {
-    'app.title': 'Aksham Dhwani Samwaad Sahayak',
+    'app.title': 'Synova',
     'app.talk': '說話',
     'app.echosync': '回聲同步',
     'app.synapse': '突觸',
@@ -392,7 +392,7 @@ const translations: Record<Language, Record<string, string>> = {
     'synapse.dailyGoal': '每日目標',
   },
   'ko': {
-    'app.title': 'Aksham Dhwani Samwaad Sahayak',
+    'app.title': 'Synova',
     'app.talk': '말하기',
     'app.echosync': '에코싱크',
     'app.synapse': '시냅스',
@@ -409,7 +409,7 @@ const translations: Record<Language, Record<string, string>> = {
     'synapse.dailyGoal': '일일 목표',
   },
   'th': {
-    'app.title': 'Aksham Dhwani Samwaad Sahayak',
+    'app.title': 'Synova',
     'app.talk': 'พูด',
     'app.echosync': 'เอโคซิงค์',
     'app.synapse': 'ซินแนปส์',
@@ -426,7 +426,7 @@ const translations: Record<Language, Record<string, string>> = {
     'synapse.dailyGoal': 'เป้าหมายประจำวัน',
   },
   'ru': {
-    'app.title': 'Aksham Dhwani Samwaad Sahayak',
+    'app.title': 'Synova',
     'app.talk': 'Говорить',
     'app.echosync': 'ЭхоСинк',
     'app.synapse': 'Синапс',
@@ -443,7 +443,7 @@ const translations: Record<Language, Record<string, string>> = {
     'synapse.dailyGoal': 'Ежедневная цель',
   },
   'ar': {
-    'app.title': 'Aksham Dhwani Samwaad Sahayak',
+    'app.title': 'Synova',
     'app.talk': 'تحدث',
     'app.echosync': 'إيكو سينك',
     'app.synapse': 'سيناب',
