@@ -69,7 +69,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
             <div className="p-3 rounded-xl bg-primary/10 border-2 border-primary/30 hidden md:block">
               <div className="flex items-center gap-2 mb-2">
                 <Globe className="w-4 h-4 text-primary" />
-                <span className="text-xs font-bold uppercase tracking-wider text-primary">Language</span>
+                <span className="text-xs font-bold uppercase tracking-wider text-primary">{t('app.language')}</span>
               </div>
               <Select value={language} onValueChange={(val) => setLanguage(val as Language)}>
                 <SelectTrigger className="w-full h-10 bg-primary/20 border-primary/30 text-sm font-semibold">
