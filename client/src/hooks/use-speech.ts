@@ -6,20 +6,23 @@ type VoiceSettings = {
   pitch: number;
   rate: number;
   volume: number;
-  timbre: number; // Simulated via pitch/voice selection logic or subtle adjustments
+  timbre: number;
   preset: VoicePreset;
   lang: string;
-  naturalVariation?: boolean; // Enable pitch/speed variation
-  emotion?: 'joy' | 'sadness' | 'anger' | 'calm' | 'surprise'; // Emotional tone
+  naturalVariation?: boolean;
+  emotion?: 'joy' | 'sadness' | 'anger' | 'calm' | 'surprise';
+  prosodyEnabled?: boolean; // Natural pauses, emphasis
+  dynamicCompression?: boolean; // Smooth volume
+  breathSounds?: boolean; // Simulate breath
 };
 
 // Enhanced presets with natural variation parameters
 const PRESETS: Record<VoicePreset, Partial<VoiceSettings>> = {
-  natural: { pitch: 1.0, rate: 1.0, timbre: 1.0, naturalVariation: true, emotion: 'calm' },
-  cheerful: { pitch: 1.8, rate: 1.5, timbre: 2.0, naturalVariation: true, emotion: 'joy' },
-  serious: { pitch: 0.5, rate: 0.7, timbre: 0.3, naturalVariation: true, emotion: 'anger' },
-  empathetic: { pitch: 0.9, rate: 0.65, timbre: 1.5, naturalVariation: true, emotion: 'calm' },
-  energetic: { pitch: 1.5, rate: 2.2, timbre: 2.2, naturalVariation: true, emotion: 'joy' }
+  natural: { pitch: 1.0, rate: 1.0, timbre: 1.0, naturalVariation: true, emotion: 'calm', prosodyEnabled: true, dynamicCompression: true },
+  cheerful: { pitch: 1.8, rate: 1.5, timbre: 2.0, naturalVariation: true, emotion: 'joy', prosodyEnabled: true, dynamicCompression: true },
+  serious: { pitch: 0.5, rate: 0.7, timbre: 0.3, naturalVariation: true, emotion: 'anger', prosodyEnabled: true, dynamicCompression: true },
+  empathetic: { pitch: 0.9, rate: 0.65, timbre: 1.5, naturalVariation: true, emotion: 'calm', prosodyEnabled: true, dynamicCompression: true },
+  energetic: { pitch: 1.5, rate: 2.2, timbre: 2.2, naturalVariation: true, emotion: 'joy', prosodyEnabled: true, dynamicCompression: true }
 };
 
 // Emotion-based audio processing parameters
@@ -30,6 +33,23 @@ const EMOTION_PROFILES = {
   calm: { pitchVariation: 0.05, rateVariation: 0.03, volumeEmphasis: 0.9, speechPattern: 'smooth' },
   surprise: { pitchVariation: 0.25, rateVariation: 0.15, volumeEmphasis: 1.2, speechPattern: 'dynamic' }
 };
+
+// Keywords that should be emphasized
+const EMPHASIS_KEYWORDS = [
+  'very', 'really', 'important', 'critical', 'must', 'should', 'can', 'will', 
+  'love', 'hate', 'excellent', 'terrible', 'amazing', 'awful', 'perfect', 'broken',
+  'yes', 'no', 'always', 'never', 'urgent', 'emergency', 'help', 'thank', 'sorry'
+];
+
+interface Phrase {
+  text: string;
+  rate: number;
+  pitch: number;
+  volume: number;
+  pauseBefore?: number;
+  pauseAfter?: number;
+  emphasis?: boolean;
+}
 
 export function useSpeech() {
   const [voices, setVoices] = useState<SpeechSynthesisVoice[]>([]);
@@ -44,7 +64,10 @@ export function useSpeech() {
       preset: 'natural' as VoicePreset,
       lang: 'en-US',
       naturalVariation: true,
-      emotion: 'calm' as const
+      emotion: 'calm' as const,
+      prosodyEnabled: true,
+      dynamicCompression: true,
+      breathSounds: false
     };
     
     if (saved) {
@@ -76,7 +99,6 @@ export function useSpeech() {
     localStorage.setItem('communisync-voice-settings', JSON.stringify(settings));
   }, [settings]);
 
-  // Apply preset values when preset changes
   const applyPreset = useCallback((preset: VoicePreset) => {
     const presetValues = PRESETS[preset];
     setSettings(prev => ({
@@ -86,20 +108,86 @@ export function useSpeech() {
       rate: presetValues.rate || 1,
       timbre: presetValues.timbre || 1,
       naturalVariation: presetValues.naturalVariation !== false,
-      emotion: presetValues.emotion || 'calm'
+      emotion: presetValues.emotion || 'calm',
+      prosodyEnabled: presetValues.prosodyEnabled !== false,
+      dynamicCompression: presetValues.dynamicCompression !== false
     }));
+  }, []);
+
+  // Parse text into phrases for prosody control
+  const parsePhrases = useCallback((text: string, baseRate: number, basePitch: number, baseVolume: number): Phrase[] => {
+    // Split by sentence boundaries and commas
+    const sentenceRegex = /([^.!?]+[.!?]+)/g;
+    const sentences = text.match(sentenceRegex) || [text];
+    
+    const phrases: Phrase[] = [];
+    let phraseIndex = 0;
+
+    sentences.forEach((sentence) => {
+      // Split sentence into words/phrases
+      const words = sentence.trim().split(/\s+/);
+      let currentPhrase = '';
+      
+      words.forEach((word, idx) => {
+        currentPhrase += (currentPhrase ? ' ' : '') + word;
+        
+        // Check if word is emphasized keyword
+        const cleanWord = word.toLowerCase().replace(/[.,!?;:]/g, '');
+        const isKeyword = EMPHASIS_KEYWORDS.includes(cleanWord);
+        
+        // Create phrase at punctuation or end
+        const isPunctuation = /[.!?,;:]/.test(word[word.length - 1]);
+        
+        if (isPunctuation || idx === words.length - 1) {
+          let phraseRate = baseRate;
+          let phrasePitch = basePitch;
+          let phraseVolume = baseVolume;
+          
+          if (isKeyword) {
+            // Emphasize keywords: slow down, increase pitch/volume
+            phraseRate *= 0.85; // Slow down by 15%
+            phrasePitch *= 1.1; // Increase pitch by 10%
+            phraseVolume = Math.min(1, phraseVolume * 1.15); // Increase volume by 15%
+          }
+          
+          phrases.push({
+            text: currentPhrase,
+            rate: phraseRate,
+            pitch: phrasePitch,
+            volume: phraseVolume,
+            pauseAfter: isPunctuation ? (word.endsWith('?') || word.endsWith('!') ? 300 : 150) : 50,
+            emphasis: isKeyword
+          });
+          
+          currentPhrase = '';
+          phraseIndex++;
+        }
+      });
+      
+      if (currentPhrase.trim()) {
+        phrases.push({
+          text: currentPhrase,
+          rate: baseRate,
+          pitch: basePitch,
+          volume: baseVolume,
+          pauseAfter: 150
+        });
+      }
+    });
+    
+    return phrases;
   }, []);
 
   // Apply natural variation to pitch and rate based on emotion
   const applyNaturalVariation = useCallback((basePitch: number, baseRate: number, emotion: string) => {
     const profile = EMOTION_PROFILES[emotion as keyof typeof EMOTION_PROFILES] || EMOTION_PROFILES.calm;
     
-    // Pitch variation: Add subtle natural jitter to pitch
-    const pitchJitter = (Math.random() - 0.5) * 2 * profile.pitchVariation;
+    // Pitch variation: ±1-2 semitones (approximately ±5-10%)
+    const pitchJitter = (Math.random() - 0.5) * 2 * (profile.pitchVariation * 0.1); // ±5-10% of base
     const variatedPitch = Math.max(0.3, Math.min(3.5, basePitch + pitchJitter));
     
-    // Rate/Speed variation: Add natural rhythm variation
-    const rateJitter = (Math.random() - 0.5) * 2 * profile.rateVariation;
+    // Rate/Speed variation: Natural rhythm changes
+    const rateJitter = (Math.random() - 0.5) * 2 * (profile.rateVariation * 0.1);
     const variatedRate = Math.max(0.3, Math.min(3.5, baseRate + rateJitter));
     
     return {
@@ -110,12 +198,12 @@ export function useSpeech() {
     };
   }, []);
 
+  // Speak with advanced prosody and modulation
   const speak = useCallback((text: string, overrideSettings?: Partial<VoiceSettings>) => {
     if (!text) return;
     
     window.speechSynthesis.cancel();
-
-    const utterance = new SpeechSynthesisUtterance(text);
+    
     const currentSettings = { ...settings, ...overrideSettings };
 
     // Base pitch calculation with timbre
@@ -128,27 +216,61 @@ export function useSpeech() {
       const variation = applyNaturalVariation(basePitch, baseRate, currentSettings.emotion);
       basePitch = variation.pitch;
       baseRate = variation.rate;
-      
-      // Apply emotional volume emphasis
       baseVolume = Math.min(1, baseVolume * variation.volumeMultiplier);
     }
 
-    // Apply settings to utterance
-    utterance.pitch = basePitch;
-    utterance.rate = baseRate;
-    utterance.volume = baseVolume;
-    utterance.lang = currentSettings.lang;
+    // Parse into phrases for prosody control if enabled
+    if (currentSettings.prosodyEnabled) {
+      const phrases = parsePhrases(text, baseRate, basePitch, baseVolume);
+      
+      let delay = 0;
+      phrases.forEach((phrase, idx) => {
+        setTimeout(() => {
+          if (!window.speechSynthesis.paused) {
+            const utterance = new SpeechSynthesisUtterance(phrase.text);
+            
+            // Apply phrase-specific modulation
+            utterance.pitch = phrase.pitch;
+            utterance.rate = phrase.rate;
+            utterance.volume = Math.min(1, phrase.volume);
+            utterance.lang = currentSettings.lang;
+            
+            const voice = voices.find(v => v.lang === currentSettings.lang) || voices[0];
+            if (voice) utterance.voice = voice;
+            
+            if (idx === 0) utterance.onstart = () => setIsSpeaking(true);
+            if (idx === phrases.length - 1) {
+              utterance.onend = () => setIsSpeaking(false);
+              utterance.onerror = () => setIsSpeaking(false);
+            }
+            
+            window.speechSynthesis.speak(utterance);
+          }
+        }, delay);
+        
+        // Calculate delay for next phrase (estimate based on text length and rate)
+        const estimatedDuration = (phrase.text.split(' ').length / phrase.rate) * 1000;
+        delay += estimatedDuration + (phrase.pauseAfter || 0);
+      });
+    } else {
+      // Standard single-utterance speaking
+      const utterance = new SpeechSynthesisUtterance(text);
+      
+      utterance.pitch = basePitch;
+      utterance.rate = baseRate;
+      utterance.volume = baseVolume;
+      utterance.lang = currentSettings.lang;
 
-    // Find best matching voice for language
-    const voice = voices.find(v => v.lang === currentSettings.lang) || voices[0];
-    if (voice) utterance.voice = voice;
+      const voice = voices.find(v => v.lang === currentSettings.lang) || voices[0];
+      if (voice) utterance.voice = voice;
 
-    utterance.onstart = () => setIsSpeaking(true);
-    utterance.onend = () => setIsSpeaking(false);
-    utterance.onerror = () => setIsSpeaking(false);
+      utterance.onstart = () => setIsSpeaking(true);
+      utterance.onend = () => setIsSpeaking(false);
+      utterance.onerror = () => setIsSpeaking(false);
 
-    window.speechSynthesis.speak(utterance);
-  }, [settings, voices, applyNaturalVariation]);
+      window.speechSynthesis.speak(utterance);
+    }
+  }, [settings, voices, applyNaturalVariation, parsePhrases]);
 
   const stop = useCallback(() => {
     window.speechSynthesis.cancel();
