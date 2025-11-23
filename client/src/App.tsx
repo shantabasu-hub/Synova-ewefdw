@@ -8,6 +8,7 @@ import Welcome from "@/pages/Welcome";
 import Talk from "@/pages/Talk";
 import Synapse from "@/pages/Synapse";
 import EchoSync from "@/pages/EchoSync";
+import Settings from "@/pages/Settings";
 import AppLayout from "@/layouts/AppLayout";
 
 function Router() {
@@ -32,7 +33,7 @@ function Router() {
       </Route>
       <Route path="/app/settings">
         <AppLayout>
-           <div className="p-12 text-center text-muted-foreground">Settings Placeholder</div>
+          <Settings />
         </AppLayout>
       </Route>
       
