@@ -47,12 +47,12 @@
   --font-mono: 'JetBrains Mono', monospace;
 }
 
-/* LIGHT MODE - WARM & HUMAN */
+/* LIGHT MODE - COOL BLUE & HUMAN */
 :root {
   --radius: 1rem; /* Friendlier, larger radius */
 
-  /* Warm Cream Background */
-  --background: 40 30% 97%;
+  /* Light Blue Background */
+  --background: 210 50% 96%;
   --foreground: 20 10% 20%;
 
   /* Soft White Card */
@@ -100,9 +100,9 @@
 }
 
 .dark {
-  /* Warm Dark Mode */
-  --background: 20 10% 10%;
-  --foreground: 40 20% 95%;
+  /* Cool Dark Blue Mode */
+  --background: 210 30% 12%;
+  --foreground: 210 20% 92%;
 
   --card: 20 10% 14%;
   --card-foreground: 40 20% 95%;
@@ -186,7 +186,7 @@
   }
   body {
     @apply font-sans antialiased text-foreground;
-    background: linear-gradient(-45deg, hsl(var(--background)), hsl(40 35% 95%), hsl(16 50% 90%), hsl(40 30% 97%));
+    background: linear-gradient(-45deg, hsl(210 50% 96%), hsl(210 45% 92%), hsl(200 40% 94%), hsl(220 45% 93%));
     background-size: 400% 400%;
     animation: gradient-shift 15s ease infinite;
     position: relative;
@@ -201,9 +201,9 @@
     width: 200%;
     height: 200%;
     background-image: 
-      radial-gradient(circle at 20% 50%, hsl(16 60% 60% / 0.08) 0%, transparent 50%),
-      radial-gradient(circle at 80% 80%, hsl(170 30% 60% / 0.06) 0%, transparent 50%),
-      radial-gradient(circle at 40% 80%, hsl(16 40% 70% / 0.04) 0%, transparent 50%);
+      radial-gradient(circle at 20% 50%, hsl(210 60% 70% / 0.06) 0%, transparent 50%),
+      radial-gradient(circle at 80% 80%, hsl(200 50% 70% / 0.05) 0%, transparent 50%),
+      radial-gradient(circle at 40% 80%, hsl(220 45% 75% / 0.04) 0%, transparent 50%);
     pointer-events: none;
     z-index: 0;
     animation: float-shapes 20s ease-in-out infinite;
