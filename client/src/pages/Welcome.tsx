@@ -6,7 +6,7 @@ import heroImage from "@assets/generated_images/warm_organic_abstract_shapes_rep
 
 export default function Welcome() {
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-sky-50 to-blue-100 flex flex-col font-sans selection:bg-primary/20">
+    <div className="min-h-screen bg-gradient-to-br from-blue-100 via-blue-50 to-cyan-100 flex flex-col font-sans selection:bg-primary/20">
       {/* Navigation */}
       <nav className="container mx-auto px-6 py-6 flex justify-between items-center">
         <div className="flex items-center gap-2">

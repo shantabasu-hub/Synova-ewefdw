@@ -47,17 +47,17 @@
   --font-mono: 'JetBrains Mono', monospace;
 }
 
-/* LIGHT MODE - COOL BLUE & HUMAN */
+/* LIGHT MODE - DARK BLUE */
 :root {
   --radius: 1rem; /* Friendlier, larger radius */
 
-  /* Light Blue Background */
-  --background: 210 50% 96%;
-  --foreground: 20 10% 20%;
+  /* Dark Blue Background */
+  --background: 210 60% 88%;
+  --foreground: 210 20% 15%;
 
-  /* Soft White Card */
-  --card: 40 20% 99%;
-  --card-foreground: 20 10% 20%;
+  /* Blue-tinted Card */
+  --card: 210 50% 95%;
+  --card-foreground: 210 20% 15%;
 
   --popover: 40 20% 99%;
   --popover-foreground: 20 10% 20%;
@@ -100,12 +100,12 @@
 }
 
 .dark {
-  /* Cool Dark Blue Mode */
-  --background: 210 30% 12%;
-  --foreground: 210 20% 92%;
+  /* Deep Dark Blue Mode */
+  --background: 210 50% 10%;
+  --foreground: 210 30% 90%;
 
-  --card: 20 10% 14%;
-  --card-foreground: 40 20% 95%;
+  --card: 210 45% 15%;
+  --card-foreground: 210 30% 90%;
 
   --popover: 20 10% 14%;
   --popover-foreground: 40 20% 95%;
@@ -186,7 +186,7 @@
   }
   body {
     @apply font-sans antialiased text-foreground;
-    background: linear-gradient(-45deg, hsl(210 50% 96%), hsl(210 45% 92%), hsl(200 40% 94%), hsl(220 45% 93%));
+    background: linear-gradient(-45deg, hsl(210 60% 88%), hsl(210 55% 82%), hsl(200 50% 85%), hsl(220 55% 84%));
     background-size: 400% 400%;
     animation: gradient-shift 15s ease infinite;
     position: relative;
