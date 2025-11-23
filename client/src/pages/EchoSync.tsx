@@ -159,6 +159,70 @@ export default function EchoSync() {
             </CardContent>
           </Card>
 
+          {/* Prosody & Voice Modulation */}
+          <Card className="border-border/50 bg-card/50 backdrop-blur-sm">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Music className="w-5 h-5 text-primary" />
+                Voice Modulation & Prosody
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <p className="text-sm text-muted-foreground">Advanced audio techniques for more natural, expressive speech.</p>
+              
+              {/* Prosody Toggle */}
+              <div className="flex items-center justify-between p-3 rounded-lg bg-background/50 border border-border/50">
+                <div>
+                  <p className="font-semibold text-sm">Natural Prosody</p>
+                  <p className="text-xs text-muted-foreground">Pauses, emphasis & rhythm</p>
+                </div>
+                <input 
+                  type="checkbox" 
+                  checked={settings.prosodyEnabled !== false}
+                  onChange={(e) => setSettings(s => ({ ...s, prosodyEnabled: e.target.checked }))}
+                  className="w-5 h-5 rounded cursor-pointer accent-primary"
+                />
+              </div>
+
+              {/* Dynamic Compression */}
+              <div className="flex items-center justify-between p-3 rounded-lg bg-background/50 border border-border/50">
+                <div>
+                  <p className="font-semibold text-sm">Dynamic Compression</p>
+                  <p className="text-xs text-muted-foreground">Smooth volume consistency</p>
+                </div>
+                <input 
+                  type="checkbox" 
+                  checked={settings.dynamicCompression !== false}
+                  onChange={(e) => setSettings(s => ({ ...s, dynamicCompression: e.target.checked }))}
+                  className="w-5 h-5 rounded cursor-pointer accent-primary"
+                />
+              </div>
+
+              {/* Breath Sounds */}
+              <div className="flex items-center justify-between p-3 rounded-lg bg-background/50 border border-border/50">
+                <div>
+                  <p className="font-semibold text-sm">Breath Simulation</p>
+                  <p className="text-xs text-muted-foreground">Subtle breath sounds (coming soon)</p>
+                </div>
+                <input 
+                  type="checkbox" 
+                  disabled
+                  checked={settings.breathSounds !== false}
+                  className="w-5 h-5 rounded cursor-pointer accent-primary opacity-50"
+                />
+              </div>
+
+              {/* Features Info */}
+              <div className="p-3 rounded-lg bg-primary/5 border border-primary/20 text-xs space-y-2">
+                <p><strong>✨ Advanced Features:</strong></p>
+                <p>• <strong>Prosody:</strong> Automatic pauses at punctuation, emphasis on keywords (15% slower for "very", "important", etc.)</p>
+                <p>• <strong>Pitch Modulation:</strong> Phrase-by-phrase pitch variation (±1-2 semitones)</p>
+                <p>• <strong>Speech Rate:</strong> Keywords spoken 15% slower for emphasis, connecting words faster</p>
+                <p>• <strong>Dynamic Range:</strong> Volume compression for consistent, natural-sounding delivery</p>
+              </div>
+            </CardContent>
+          </Card>
+
           <Card className="border-border/50 bg-card/50 backdrop-blur-sm">
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
