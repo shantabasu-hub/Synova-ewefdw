@@ -51,6 +51,163 @@ interface Phrase {
   emphasis?: boolean;
 }
 
+// SSML Prosody and Break Parsing
+interface SSMLSegment {
+  type: 'text' | 'break';
+  content: string;
+  prosody?: {
+    pitch?: number;
+    rate?: number;
+    volume?: number;
+  };
+  breakDuration?: number;
+}
+
+// Convert SSML prosody values to Web Speech API values
+const parseSSMLValue = (value: string | undefined, baseValue: number): number => {
+  if (!value) return baseValue;
+  
+  // Handle percentage values (e.g., "200%")
+  if (value.includes('%')) {
+    const percent = parseFloat(value) / 100;
+    return baseValue * percent;
+  }
+  
+  // Handle named values
+  const namedValues: Record<string, number> = {
+    'x-low': 0.5,
+    'low': 0.75,
+    'medium': 1.0,
+    'high': 1.25,
+    'x-high': 1.5,
+    'slower': 0.8,
+    'slow': 0.85,
+    'normal': 1.0,
+    'fast': 1.2,
+    'faster': 1.5,
+    'silent': 0,
+    'soft': 0.5,
+    'loud': 1.2,
+    'x-soft': 0.3,
+    'x-loud': 1.4,
+  };
+  
+  if (namedValues[value.toLowerCase()]) {
+    return baseValue * namedValues[value.toLowerCase()];
+  }
+  
+  // Handle numeric values (relative)
+  const numeric = parseFloat(value);
+  if (!isNaN(numeric)) {
+    return Math.max(0.3, Math.min(3.5, numeric));
+  }
+  
+  return baseValue;
+};
+
+// Parse break time to milliseconds
+const parseBreakTime = (timeStr: string | undefined): number => {
+  if (!timeStr) return 100;
+  
+  if (timeStr.includes('ms')) {
+    return parseFloat(timeStr);
+  } else if (timeStr.includes('s')) {
+    return parseFloat(timeStr) * 1000;
+  }
+  
+  return parseFloat(timeStr);
+};
+
+// Parse SSML and extract segments
+const parseSSMLText = (ssmlText: string, basePitch: number, baseRate: number, baseVolume: number): SSMLSegment[] => {
+  const segments: SSMLSegment[] = [];
+  
+  // Remove <speak> wrapper if present
+  let text = ssmlText.replace(/<\/?speak\s*\/?>/gi, '');
+  
+  // Split by prosody and break tags
+  const prosodyRegex = /<prosody([^>]*)>(.*?)<\/prosody>/gis;
+  const breakRegex = /<break\s+time=["']([^"']+)["']\s*\/?>/gi;
+  
+  let lastIndex = 0;
+  let match;
+  
+  // First, handle break tags outside of prosody
+  text = text.replace(breakRegex, (breakMatch, timeStr) => {
+    segments.push({
+      type: 'break',
+      content: '',
+      breakDuration: parseBreakTime(timeStr)
+    });
+    return '';
+  });
+  
+  // Then handle prosody tags
+  while ((match = prosodyRegex.exec(text)) !== null) {
+    // Add text before prosody tag
+    if (match.index > lastIndex) {
+      const beforeText = text.substring(lastIndex, match.index).trim();
+      if (beforeText) {
+        segments.push({
+          type: 'text',
+          content: beforeText,
+          prosody: { pitch: basePitch, rate: baseRate, volume: baseVolume }
+        });
+      }
+    }
+    
+    const attrStr = match[1];
+    const prosodyContent = match[2];
+    
+    // Parse prosody attributes
+    const pitchMatch = /pitch=["']([^"']+)["']/i.exec(attrStr);
+    const rateMatch = /rate=["']([^"']+)["']/i.exec(attrStr);
+    const volumeMatch = /volume=["']([^"']+)["']/i.exec(attrStr);
+    
+    const prosody = {
+      pitch: parseSSMLValue(pitchMatch?.[1], basePitch),
+      rate: parseSSMLValue(rateMatch?.[1], baseRate),
+      volume: parseSSMLValue(volumeMatch?.[1], baseVolume)
+    };
+    
+    // Parse content inside prosody tag (handle nested breaks)
+    let prosodyContent_processed = prosodyContent;
+    prosodyContent.replace(breakRegex, (breakMatch, timeStr) => {
+      segments.push({
+        type: 'break',
+        content: '',
+        breakDuration: parseBreakTime(timeStr)
+      });
+      return '';
+    });
+    
+    const prosodyText = prosodyContent_processed.replace(breakRegex, '').trim();
+    if (prosodyText) {
+      segments.push({
+        type: 'text',
+        content: prosodyText,
+        prosody
+      });
+    }
+    
+    lastIndex = match.index + match[0].length;
+  }
+  
+  // Add remaining text
+  if (lastIndex < text.length) {
+    const remainingText = text.substring(lastIndex).trim();
+    if (remainingText) {
+      segments.push({
+        type: 'text',
+        content: remainingText,
+        prosody: { pitch: basePitch, rate: baseRate, volume: baseVolume }
+      });
+    }
+  }
+  
+  return segments;
+};
+
 export function useSpeech() {
   const [voices, setVoices] = useState<SpeechSynthesisVoice[]>([]);
   const [isSpeaking, setIsSpeaking] = useState(false);
@@ -295,11 +452,51 @@ export function useSpeech() {
       baseVolume = Math.min(1, baseVolume * variation.volumeMultiplier);
     }
 
-    // Check for SSML-like tags
-    const tagRegex = /\[(sighs?|breathes?)\]|<(sigh|breath)\s*\/?>/gi;
-    if (tagRegex.test(text)) {
-      // Process text with tags
+    // Check for SSML with prosody and breaks
+    const hasSSML = /<prosody|<break|<speak/i.test(text);
+    const hasSoundEffects = /\[(sighs?|breathes?)\]|<(sigh|breath)\s*\/?>/gi.test(text);
+    
+    if (hasSSML || hasSoundEffects) {
       const voice = voices.find(v => v.lang === currentSettings.lang) || voices[0];
+      let delay = 0;
+      let hasStarted = false;
+
+      // Parse SSML if present
+      if (hasSSML) {
+        const ssmlSegments = parseSSMLText(text, basePitch, baseRate, baseVolume);
+        
+        ssmlSegments.forEach((segment, segIdx) => {
+          if (segment.type === 'break') {
+            delay += segment.breakDuration || 100;
+          } else if (segment.type === 'text' && segment.content.trim()) {
+            setTimeout(() => {
+              const utterance = new SpeechSynthesisUtterance(segment.content);
+              utterance.pitch = segment.prosody?.pitch || basePitch;
+              utterance.rate = segment.prosody?.rate || baseRate;
+              utterance.volume = Math.min(1, segment.prosody?.volume || baseVolume);
+              utterance.lang = currentSettings.lang;
+              if (voice) utterance.voice = voice;
+              
+              if (!hasStarted) {
+                utterance.onstart = () => setIsSpeaking(true);
+                hasStarted = true;
+              }
+              if (segIdx === ssmlSegments.length - 1) {
+                utterance.onend = () => setIsSpeaking(false);
+                utterance.onerror = () => setIsSpeaking(false);
+              }
+              
+              window.speechSynthesis.speak(utterance);
+            }, delay);
+            
+            const estimatedDuration = (segment.content.split(' ').length * 150) / (segment.prosody?.rate || baseRate);
+            delay += estimatedDuration + 50;
+          }
+        });
+        return;
+      }
+
+      // Handle sound effects (non-SSML)
       const parts: Array<{ type: 'text' | 'effect'; content: string }> = [];
       
       const textWithMarkers = text
@@ -320,10 +517,6 @@ export function useSpeech() {
         }
       });
 
-      // Execute sequentially with async/await simulation
-      let delay = 0;
-      let hasStarted = false;
-
       parts.forEach((part, partIdx) => {
         if (part.type === 'effect') {
           setTimeout(() => {
@@ -333,7 +526,7 @@ export function useSpeech() {
               createBreathEffect(currentSettings.lang, voice);
             }
           }, delay);
-          delay += 400; // Effect duration
+          delay += 400;
         } else {
           setTimeout(() => {
             const utterance = new SpeechSynthesisUtterance(part.content);
