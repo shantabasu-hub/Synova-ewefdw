@@ -407,7 +407,7 @@ export function useSpeech() {
           // Determine pause duration based on punctuation or end of sentence
           let pauseAfter = 20;
           if (isPunctuation) {
-            pauseAfter = word.endsWith('?') ? 100 : 60; // Shorter pause for exclamation
+            pauseAfter = word.endsWith('?') ? 100 : 30; // Shorter pause for exclamation
           } else if (isEndOfSentence) {
             pauseAfter = 80; // Natural pause at end of sentence
           }
@@ -515,6 +515,38 @@ export function useSpeech() {
     });
   };
 
+  // Create wow effect - ascending "OOOOOOHH" with increasing pitch/volume/timbre, then drops
+  const createWowEffect = (lang: string, voice?: SpeechSynthesisVoice) => {
+    return new Promise<void>((resolve) => {
+      const segments = ['ooo', 'ooo', 'ohhh'];
+      const startPitch = 1.2;
+      const startVolume = 0.6;
+      
+      let delay = 0;
+      segments.forEach((sound, idx) => {
+        setTimeout(() => {
+          const utterance = new SpeechSynthesisUtterance(sound);
+          const factor = idx / (segments.length - 1);
+          // Pitch and timbre increase significantly toward the end
+          utterance.pitch = startPitch * (1 + factor * 1.5); // Ascends to 2.7x
+          // Volume increases dramatically
+          utterance.volume = Math.min(1, startVolume + factor * 0.9); // Reaches ~1.5, capped at 1
+          utterance.rate = 0.7; // Steady slow exhale
+          utterance.lang = lang;
+          if (voice) utterance.voice = voice;
+          
+          if (idx === segments.length - 1) {
+            utterance.onend = () => resolve();
+            utterance.onerror = () => resolve();
+          }
+          
+          window.speechSynthesis.speak(utterance);
+        }, delay);
+        delay += 150;
+      });
+    });
+  };
+
 
   // Speak with advanced prosody and modulation
   const speak = useCallback((text: string, overrideSettings?: Partial<VoiceSettings>) => {
@@ -550,7 +582,7 @@ export function useSpeech() {
 
     // Check for SSML with prosody, breaks, and audio
     const hasSSML = /<prosody|<break|<speak|<audio/i.test(text);
-    const hasSoundEffects = /\[(sighs?|breathes?)\]|<(sigh|breath)\s*\/?>/gi.test(text);
+    const hasSoundEffects = /\[(sighs?|breathes?|wow)\]|<(sigh|breath|wow)\s*\/?>/gi.test(text);
     
     if (hasSSML || hasSoundEffects) {
       const voice = voices.find(v => v.lang === currentSettings.lang) || voices[0];
@@ -624,8 +656,10 @@ export function useSpeech() {
       const textWithMarkers = text
         .replace(/\[sighs?\]/gi, '|SIGH|')
         .replace(/\[breathes?\]/gi, '|BREATH|')
+        .replace(/\[wow\]/gi, '|WOW|')
         .replace(/<sigh\s*\/?>/gi, '|SIGH|')
-        .replace(/<breath\s*\/?>/gi, '|BREATH|');
+        .replace(/<breath\s*\/?>/gi, '|BREATH|')
+        .replace(/<wow\s*\/?>/gi, '|WOW|');
 
       const segments = textWithMarkers.split(/([\|][A-Z]+[\|])/);
       
@@ -634,6 +668,8 @@ export function useSpeech() {
           parts.push({ type: 'effect', content: 'sigh' });
         } else if (segment === '|BREATH|') {
           parts.push({ type: 'effect', content: 'breath' });
+        } else if (segment === '|WOW|') {
+          parts.push({ type: 'effect', content: 'wow' });
         } else if (segment.trim()) {
           parts.push({ type: 'text', content: segment });
         }
@@ -646,6 +682,8 @@ export function useSpeech() {
               createSighEffect(currentSettings.lang, voice);
             } else if (part.content === 'breath') {
               createBreathEffect(currentSettings.lang, voice);
+            } else if (part.content === 'wow') {
+              createWowEffect(currentSettings.lang, voice);
             }
           }, delay);
           delay += 400;
