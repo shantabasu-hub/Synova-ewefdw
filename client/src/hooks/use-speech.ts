@@ -222,35 +222,34 @@ export function useSpeech() {
     const isSigh = typeof window !== 'undefined' && sessionStorage.getItem('nextSoundIsSigh') === 'true';
     if (isSigh) {
       sessionStorage.removeItem('nextSoundIsSigh');
-      // Sigh sound: "Haaaaa" with descending pitch, timbre, and volume
-      const sighs = ['Ha', 'aa', 'aa', 'a'];
-      const startPitch = 1.2;
-      const startVolume = 0.9;
-      const startTimbre = 1.8;
+      // Sigh sound: "Haaaaa" with ascending pitch, descending timbre/volume
+      const segments = ['Ha', 'aa', 'aa', 'aaa', 'a'];
+      const startPitch = 0.8;
+      const startVolume = 0.85;
       
       let delay = 0;
-      sighs.forEach((sound, idx) => {
+      segments.forEach((sound, idx) => {
         setTimeout(() => {
           const utterance = new SpeechSynthesisUtterance(sound);
-          // Descending pitch, timbre, and volume
-          const factor = idx / sighs.length;
-          utterance.pitch = startPitch * (1 - factor * 0.5); // Descend from 1.2 to 0.6
-          utterance.volume = Math.max(0.3, startVolume * (1 - factor * 0.6)); // Descend from 0.9 to 0.36
-          utterance.rate = 0.7; // Slower, breathy rate
+          // Ascending pitch, descending volume and timbre
+          const factor = idx / (segments.length - 1);
+          utterance.pitch = startPitch * (1 + factor * 0.6); // Ascend from 0.8 to 1.28
+          utterance.volume = Math.max(0.3, startVolume * (1 - factor * 0.5)); // Descend from 0.85 to 0.425
+          utterance.rate = 1.0; // Normal speed
           utterance.lang = currentSettings.lang;
           
           const voice = voices.find(v => v.lang === currentSettings.lang) || voices[0];
           if (voice) utterance.voice = voice;
           
           if (idx === 0) utterance.onstart = () => setIsSpeaking(true);
-          if (idx === sighs.length - 1) {
+          if (idx === segments.length - 1) {
             utterance.onend = () => setIsSpeaking(false);
             utterance.onerror = () => setIsSpeaking(false);
           }
           
           window.speechSynthesis.speak(utterance);
         }, delay);
-        delay += 200; // 200ms between each sound for breathy effect
+        delay += 60; // 60ms between each segment for fast, smooth progression
       });
       return;
     }
