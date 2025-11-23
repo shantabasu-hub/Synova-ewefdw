@@ -14,10 +14,12 @@ import { useTranslations } from "@/hooks/use-translations";
 import { getWordTranslation } from "@/lib/translations";
 
 const SOUND_EFFECTS_EN = [
-  { id: "laugh", labelEn: "Laugh", icon: Laugh, text: "Hahaha! That is funny.", color: "bg-yellow-50 text-yellow-600 border-yellow-200 hover:bg-yellow-100 hover:border-yellow-300" },
-  { id: "sigh", labelEn: "Sigh", icon: Meh, text: "Ugh...", color: "bg-blue-50 text-blue-600 border-blue-200 hover:bg-blue-100 hover:border-blue-300" },
-  { id: "giggle", labelEn: "Giggle", icon: Smile, text: "Hehe!", color: "bg-pink-50 text-pink-600 border-pink-200 hover:bg-pink-100 hover:border-pink-300" },
-  { id: "pfftt", labelEn: "Pfftt", icon: Frown, text: "Pfft, whatever.", color: "bg-orange-50 text-orange-600 border-orange-200 hover:bg-orange-100 hover:border-orange-300" },
+  { id: "laugh", labelEn: "Laugh", icon: Laugh, text: "Ha ha, that's so funny!", color: "bg-yellow-50 text-yellow-600 border-yellow-200 hover:bg-yellow-100 hover:border-yellow-300" },
+  { id: "sigh", labelEn: "Sigh", icon: Meh, text: "Oh well, I see.", color: "bg-blue-50 text-blue-600 border-blue-200 hover:bg-blue-100 hover:border-blue-300" },
+  { id: "giggle", labelEn: "Giggle", icon: Smile, text: "He he, that's nice!", color: "bg-pink-50 text-pink-600 border-pink-200 hover:bg-pink-100 hover:border-pink-300" },
+  { id: "pfftt", labelEn: "Pfftt", icon: Frown, text: "Hmm, I disagree.", color: "bg-orange-50 text-orange-600 border-orange-200 hover:bg-orange-100 hover:border-orange-300" },
+  { id: "wow", labelEn: "Wow", icon: Heart, text: "Wow, that's amazing!", color: "bg-red-50 text-red-600 border-red-200 hover:bg-red-100 hover:border-red-300" },
+  { id: "hmm", labelEn: "Hmm", icon: Meh, text: "Hmm, let me think about that.", color: "bg-violet-50 text-violet-600 border-violet-200 hover:bg-violet-100 hover:border-violet-300" },
 ];
 
 // Main Words Grid (Core Vocabulary - Most Frequently Used)
@@ -71,20 +73,24 @@ const MAIN_WORDS_GRID_EN = [
   { labelEn: "Okay", color: "bg-pink-100 text-pink-800 hover:bg-pink-200 border-pink-200" },
 ];
 
-// Secondary Words Grid (Numbers, Time, Questions)
+// Secondary Words Grid (Numbers 0-9, Questions, Time)
 const SECONDARY_WORDS_GRID_EN = [
+  { labelEn: "0", color: "bg-orange-100 text-orange-800 hover:bg-orange-200 border-orange-200" },
   { labelEn: "1", color: "bg-orange-100 text-orange-800 hover:bg-orange-200 border-orange-200" },
   { labelEn: "2", color: "bg-orange-100 text-orange-800 hover:bg-orange-200 border-orange-200" },
   { labelEn: "3", color: "bg-orange-100 text-orange-800 hover:bg-orange-200 border-orange-200" },
   { labelEn: "4", color: "bg-orange-100 text-orange-800 hover:bg-orange-200 border-orange-200" },
   { labelEn: "5", color: "bg-orange-100 text-orange-800 hover:bg-orange-200 border-orange-200" },
+  { labelEn: "6", color: "bg-orange-100 text-orange-800 hover:bg-orange-200 border-orange-200" },
+  { labelEn: "7", color: "bg-orange-100 text-orange-800 hover:bg-orange-200 border-orange-200" },
+  { labelEn: "8", color: "bg-orange-100 text-orange-800 hover:bg-orange-200 border-orange-200" },
+  { labelEn: "9", color: "bg-orange-100 text-orange-800 hover:bg-orange-200 border-orange-200" },
   { labelEn: "Who", color: "bg-indigo-100 text-indigo-800 hover:bg-indigo-200 border-indigo-200" },
   { labelEn: "What", color: "bg-indigo-100 text-indigo-800 hover:bg-indigo-200 border-indigo-200" },
   { labelEn: "Where", color: "bg-indigo-100 text-indigo-800 hover:bg-indigo-200 border-indigo-200" },
   { labelEn: "When", color: "bg-indigo-100 text-indigo-800 hover:bg-indigo-200 border-indigo-200" },
   { labelEn: "Why", color: "bg-indigo-100 text-indigo-800 hover:bg-indigo-200 border-indigo-200" },
   { labelEn: "How", color: "bg-indigo-100 text-indigo-800 hover:bg-indigo-200 border-indigo-200" },
-  { labelEn: "Please", color: "bg-green-100 text-green-800 hover:bg-green-200 border-green-200" },
 ];
 
 type GridPage = 'main' | 'secondary';
@@ -100,7 +106,9 @@ export default function Talk() {
     { icon: Coffee, label: "I need water" },
     { icon: ThumbsUp, label: "Thank you" },
   ]);
+  const [customWords, setCustomWords] = useState<{label: string}[]>([]);
   const [newPhrase, setNewPhrase] = useState("");
+  const [newCustomWord, setNewCustomWord] = useState("");
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
   // Get translated word grids
@@ -163,6 +171,13 @@ export default function Talk() {
     }
   };
 
+  const handleAddCustomWord = () => {
+    if (newCustomWord.trim()) {
+      setCustomWords([...customWords, { label: newCustomWord }]);
+      setNewCustomWord("");
+    }
+  };
+
   const currentGrid = activeGrid === 'main' ? MAIN_WORDS_GRID : SECONDARY_WORDS_GRID;
 
   return (
@@ -219,13 +234,34 @@ export default function Talk() {
         <ScrollArea className="flex-1 rounded-xl">
           <div className="pr-4 space-y-4">
             
-            {/* Quick Phrases Add Button */}
-            <div className="flex justify-between items-center">
-              <h3 className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Add Custom Phrase</h3>
+            {/* Add Custom Word & Phrase Buttons */}
+            <div className="flex justify-between items-center gap-2">
               <Dialog>
                 <DialogTrigger asChild>
-                  <Button variant="ghost" size="sm" className="h-6 text-xs text-primary hover:text-primary hover:bg-primary/10">
-                    <Plus className="w-4 h-4 mr-1" /> Add Phrase
+                  <Button variant="ghost" size="sm" className="h-6 text-xs text-primary hover:text-primary hover:bg-primary/10 flex-1">
+                    <Plus className="w-4 h-4 mr-1" /> Word
+                  </Button>
+                </DialogTrigger>
+                <DialogContent>
+                  <DialogHeader>
+                    <DialogTitle>Add Custom Word</DialogTitle>
+                  </DialogHeader>
+                  <Input 
+                     placeholder="Enter word..." 
+                     value={newCustomWord} 
+                     onChange={(e) => setNewCustomWord(e.target.value)} 
+                     onKeyDown={(e) => e.key === 'Enter' && handleAddCustomWord()}
+                   />
+                  <DialogFooter>
+                    <Button onClick={handleAddCustomWord}>Add</Button>
+                  </DialogFooter>
+                </DialogContent>
+              </Dialog>
+
+              <Dialog>
+                <DialogTrigger asChild>
+                  <Button variant="ghost" size="sm" className="h-6 text-xs text-primary hover:text-primary hover:bg-primary/10 flex-1">
+                    <Plus className="w-4 h-4 mr-1" /> Phrase
                   </Button>
                 </DialogTrigger>
                 <DialogContent>
@@ -272,13 +308,13 @@ export default function Talk() {
                   </button>
                </div>
 
-               <div className="grid grid-cols-5 gap-2">
+               <div className="grid grid-cols-4 gap-2 mb-3">
                  {currentGrid.map((item, idx) => (
                    <button
                      key={idx}
                      onClick={() => handleWordClick(item.label)}
                      className={cn(
-                       "h-10 rounded-lg font-medium text-sm transition-all hover:scale-105 active:scale-95 border shadow-sm",
+                       "h-8 rounded-lg font-medium text-xs transition-all hover:scale-105 active:scale-95 border shadow-sm",
                        item.color
                      )}
                    >
@@ -286,6 +322,20 @@ export default function Talk() {
                    </button>
                  ))}
                </div>
+
+               {customWords.length > 0 && (
+                 <div className="grid grid-cols-4 gap-2">
+                   {customWords.map((word, idx) => (
+                     <button
+                       key={idx}
+                       onClick={() => handleWordClick(word.label)}
+                       className="h-8 rounded-lg font-medium text-xs bg-purple-100 text-purple-800 hover:bg-purple-200 border border-purple-200 transition-all hover:scale-105 active:scale-95 shadow-sm flex items-center justify-center"
+                     >
+                       {word.label}
+                     </button>
+                   ))}
+                 </div>
+               )}
             </div>
 
             {/* Quick Phrases */}
