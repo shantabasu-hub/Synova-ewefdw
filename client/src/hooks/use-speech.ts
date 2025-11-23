@@ -53,7 +53,7 @@ interface Phrase {
 
 // SSML Prosody and Break Parsing
 interface SSMLSegment {
-  type: 'text' | 'break';
+  type: 'text' | 'break' | 'audio';
   content: string;
   prosody?: {
     pitch?: number;
@@ -61,6 +61,8 @@ interface SSMLSegment {
     volume?: number;
   };
   breakDuration?: number;
+  audioSrc?: string;
+  audioFallback?: string;
 }
 
 // Convert SSML prosody values to Web Speech API values
@@ -118,6 +120,63 @@ const parseBreakTime = (timeStr: string | undefined): number => {
   return parseFloat(timeStr);
 };
 
+// Play audio file with fallback to text
+const playAudioFile = (src: string, fallbackText: string, volume: number = 1): Promise<{ success: boolean; duration: number }> => {
+  return new Promise((resolve) => {
+    const audio = new Audio(src);
+    audio.volume = Math.min(1, volume);
+    
+    let timeoutId: NodeJS.Timeout;
+    let hasResolved = false;
+    
+    const cleanup = () => {
+      if (!hasResolved) {
+        hasResolved = true;
+        clearTimeout(timeoutId);
+        audio.pause();
+        audio.src = '';
+      }
+    };
+    
+    const handleSuccess = () => {
+      if (!hasResolved) {
+        hasResolved = true;
+        clearTimeout(timeoutId);
+        resolve({ success: true, duration: audio.duration * 1000 });
+      }
+    };
+    
+    const handleError = () => {
+      cleanup();
+      resolve({ success: false, duration: 0 }); // Will fall back to text TTS
+    };
+    
+    // Set timeout for audio loading/playback (5 seconds max)
+    timeoutId = setTimeout(() => {
+      if (!hasResolved) {
+        handleError();
+      }
+    }, 5000);
+    
+    audio.addEventListener('canplay', () => {
+      if (!hasResolved) {
+        audio.play().catch(handleError);
+      }
+    }, { once: true });
+    
+    audio.addEventListener('ended', handleSuccess, { once: true });
+    audio.addEventListener('error', handleError, { once: true });
+    audio.addEventListener('abort', handleError, { once: true });
+    
+    try {
+      audio.src = src;
+      audio.load();
+    } catch (e) {
+      handleError();
+    }
+  });
+};
+
 // Parse SSML and extract segments
 const parseSSMLText = (ssmlText: string, basePitch: number, baseRate: number, baseVolume: number): SSMLSegment[] => {
   const segments: SSMLSegment[] = [];
@@ -125,14 +184,47 @@ const parseSSMLText = (ssmlText: string, basePitch: number, baseRate: number, ba
   // Remove <speak> wrapper if present
   let text = ssmlText.replace(/<\/?speak\s*\/?>/gi, '');
   
-  // Split by prosody and break tags
+  // Split by prosody, break, and audio tags
   const prosodyRegex = /<prosody([^>]*)>(.*?)<\/prosody>/gis;
   const breakRegex = /<break\s+time=["']([^"']+)["']\s*\/?>/gi;
+  const audioRegex = /<audio\s+src=["']([^"']+)["']\s*>(.*?)<\/audio>/gis;
   
   let lastIndex = 0;
   let match;
   
-  // First, handle break tags outside of prosody
+  // First, handle audio tags
+  while ((match = audioRegex.exec(text)) !== null) {
+    // Add text before audio tag
+    if (match.index > lastIndex) {
+      const beforeText = text.substring(lastIndex, match.index).trim();
+      if (beforeText) {
+        segments.push({
+          type: 'text',
+          content: beforeText,
+          prosody: { pitch: basePitch, rate: baseRate, volume: baseVolume }
+        });
+      }
+    }
+    
+    const audioSrc = match[1];
+    const audioFallback = match[2].trim();
+    
+    segments.push({
+      type: 'audio',
+      content: '',
+      audioSrc,
+      audioFallback,
+      prosody: { pitch: basePitch, rate: baseRate, volume: baseVolume }
+    });
+    
+    lastIndex = match.index + match[0].length;
+  }
+  
+  // Reset for prosody/break parsing
+  text = text.substring(lastIndex);
+  lastIndex = 0;
+  
+  // Handle break tags
   text = text.replace(breakRegex, (breakMatch, timeStr) => {
     segments.push({
       type: 'break',
@@ -142,8 +234,9 @@ const parseSSMLText = (ssmlText: string, basePitch: number, baseRate: number, ba
     return '';
   });
   
-  // Then handle prosody tags
-  while ((match = prosodyRegex.exec(text)) !== null) {
+  // Handle prosody tags
+  const prosodyRegexReset = /<prosody([^>]*)>(.*?)<\/prosody>/gis;
+  while ((match = prosodyRegexReset.exec(text)) !== null) {
     // Add text before prosody tag
     if (match.index > lastIndex) {
       const beforeText = text.substring(lastIndex, match.index).trim();
@@ -170,7 +263,7 @@ const parseSSMLText = (ssmlText: string, basePitch: number, baseRate: number, ba
       volume: parseSSMLValue(volumeMatch?.[1], baseVolume)
     };
     
-    // Parse content inside prosody tag (handle nested breaks)
+    // Parse content inside prosody tag
     let prosodyContent_processed = prosodyContent;
     prosodyContent.replace(breakRegex, (breakMatch, timeStr) => {
       segments.push({
@@ -452,8 +545,8 @@ export function useSpeech() {
       baseVolume = Math.min(1, baseVolume * variation.volumeMultiplier);
     }
 
-    // Check for SSML with prosody and breaks
-    const hasSSML = /<prosody|<break|<speak/i.test(text);
+    // Check for SSML with prosody, breaks, and audio
+    const hasSSML = /<prosody|<break|<speak|<audio/i.test(text);
     const hasSoundEffects = /\[(sighs?|breathes?)\]|<(sigh|breath)\s*\/?>/gi.test(text);
     
     if (hasSSML || hasSoundEffects) {
@@ -468,6 +561,32 @@ export function useSpeech() {
         ssmlSegments.forEach((segment, segIdx) => {
           if (segment.type === 'break') {
             delay += segment.breakDuration || 100;
+          } else if (segment.type === 'audio' && segment.audioSrc) {
+            setTimeout(async () => {
+              const audioVolume = segment.prosody?.volume || baseVolume;
+              const result = await playAudioFile(segment.audioSrc!, segment.audioFallback || 'sigh', audioVolume);
+              
+              if (!result.success && segment.audioFallback) {
+                // Audio failed, fall back to text TTS
+                const utterance = new SpeechSynthesisUtterance(segment.audioFallback);
+                utterance.pitch = segment.prosody?.pitch || basePitch;
+                utterance.rate = segment.prosody?.rate || baseRate;
+                utterance.volume = audioVolume;
+                utterance.lang = currentSettings.lang;
+                if (voice) utterance.voice = voice;
+                
+                if (!hasStarted) {
+                  utterance.onstart = () => setIsSpeaking(true);
+                  hasStarted = true;
+                }
+                
+                window.speechSynthesis.speak(utterance);
+              }
+              
+              delay += result.duration + 100;
+            }, delay);
+            
+            delay += 1000; // Default audio duration estimate
           } else if (segment.type === 'text' && segment.content.trim()) {
             setTimeout(() => {
               const utterance = new SpeechSynthesisUtterance(segment.content);
