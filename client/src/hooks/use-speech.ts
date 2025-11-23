@@ -116,16 +116,19 @@ export function useSpeech() {
 
   // Parse text into phrases for prosody control
   const parsePhrases = useCallback((text: string, baseRate: number, basePitch: number, baseVolume: number): Phrase[] => {
-    // Split by sentence boundaries and commas
-    const sentenceRegex = /([^.!?]+[.!?]+)/g;
-    const sentences = text.match(sentenceRegex) || [text];
+    // Split by punctuation, but also handle text without punctuation
+    const sentenceRegex = /([^.!?\n]+[.!?]*)/g;
+    const rawSentences = text.match(sentenceRegex) || [text];
+    const sentences = rawSentences.filter(s => s.trim().length > 0);
     
     const phrases: Phrase[] = [];
-    let phraseIndex = 0;
 
     sentences.forEach((sentence) => {
-      // Split sentence into words/phrases
-      const words = sentence.trim().split(/\s+/);
+      const trimmedSentence = sentence.trim();
+      if (!trimmedSentence) return;
+      
+      // Split sentence into words
+      const words = trimmedSentence.split(/\s+/);
       let currentPhrase = '';
       
       words.forEach((word, idx) => {
@@ -135,10 +138,11 @@ export function useSpeech() {
         const cleanWord = word.toLowerCase().replace(/[.,!?;:]/g, '');
         const isKeyword = EMPHASIS_KEYWORDS.includes(cleanWord);
         
-        // Create phrase at punctuation or end
+        // Create phrase at punctuation or at end of sentence/words
         const isPunctuation = /[.!?,;:]/.test(word[word.length - 1]);
+        const isEndOfSentence = idx === words.length - 1;
         
-        if (isPunctuation || idx === words.length - 1) {
+        if (isPunctuation || isEndOfSentence) {
           let phraseRate = baseRate;
           let phrasePitch = basePitch;
           let phraseVolume = baseVolume;
@@ -150,20 +154,28 @@ export function useSpeech() {
             phraseVolume = Math.min(1, phraseVolume * 1.15); // Increase volume by 15%
           }
           
+          // Determine pause duration based on punctuation or end of sentence
+          let pauseAfter = 20;
+          if (isPunctuation) {
+            pauseAfter = word.endsWith('?') || word.endsWith('!') ? 120 : 80;
+          } else if (isEndOfSentence) {
+            pauseAfter = 80; // Natural pause at end of sentence
+          }
+          
           phrases.push({
             text: currentPhrase,
             rate: phraseRate,
             pitch: phrasePitch,
             volume: phraseVolume,
-            pauseAfter: isPunctuation ? (word.endsWith('?') || word.endsWith('!') ? 120 : 80) : 20,
+            pauseAfter,
             emphasis: isKeyword
           });
           
           currentPhrase = '';
-          phraseIndex++;
         }
       });
       
+      // Push any remaining phrase
       if (currentPhrase.trim()) {
         phrases.push({
           text: currentPhrase,
