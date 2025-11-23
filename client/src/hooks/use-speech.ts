@@ -155,7 +155,7 @@ export function useSpeech() {
             rate: phraseRate,
             pitch: phrasePitch,
             volume: phraseVolume,
-            pauseAfter: isPunctuation ? (word.endsWith('?') || word.endsWith('!') ? 300 : 150) : 50,
+            pauseAfter: isPunctuation ? (word.endsWith('?') || word.endsWith('!') ? 120 : 80) : 20,
             emphasis: isKeyword
           });
           
@@ -170,7 +170,7 @@ export function useSpeech() {
           rate: baseRate,
           pitch: basePitch,
           volume: baseVolume,
-          pauseAfter: 150
+          pauseAfter: 80
         });
       }
     });
@@ -249,7 +249,8 @@ export function useSpeech() {
         }, delay);
         
         // Calculate delay for next phrase (estimate based on text length and rate)
-        const estimatedDuration = (phrase.text.split(' ').length / phrase.rate) * 1000;
+        // More accurate: roughly 150ms per word at normal speed
+        const estimatedDuration = (phrase.text.split(' ').length * 150) / phrase.rate;
         delay += estimatedDuration + (phrase.pauseAfter || 0);
       });
     } else {
