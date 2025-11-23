@@ -467,21 +467,24 @@ export function useSpeech() {
     audioHandler: (lang: string, voice?: SpeechSynthesisVoice) => Promise<void>;
   }
 
-  // Create realistic sigh effect
+  // Create realistic sigh effect - man breathing out
   const createSighEffect = (lang: string, voice?: SpeechSynthesisVoice) => {
     return new Promise<void>((resolve) => {
-      const segments = ['Ha', 'aa', 'aa', 'aaa', 'a'];
-      const startPitch = 0.8;
-      const startVolume = 0.85;
+      // Male breath exhale: gradual descent from steady breath to tail-off
+      const segments = ['hh', 'hh', 'hh', 'hh', 'h'];
+      const startPitch = 0.6; // Lower male pitch
+      const startVolume = 0.8;
       
       let delay = 0;
       segments.forEach((sound, idx) => {
         setTimeout(() => {
           const utterance = new SpeechSynthesisUtterance(sound);
           const factor = idx / (segments.length - 1);
-          utterance.pitch = startPitch * (1 + factor * 0.6);
-          utterance.volume = Math.max(0.3, startVolume * (1 - factor * 0.5));
-          utterance.rate = 1.0;
+          // Slight pitch drop as breath weakens
+          utterance.pitch = startPitch * (1 - factor * 0.2);
+          // Volume fades out gradually
+          utterance.volume = Math.max(0.2, startVolume * (1 - factor * 0.7));
+          utterance.rate = 0.9; // Slow, steady exhale
           utterance.lang = lang;
           if (voice) utterance.voice = voice;
           
@@ -492,7 +495,7 @@ export function useSpeech() {
           
           window.speechSynthesis.speak(utterance);
         }, delay);
-        delay += 60;
+        delay += 120; // Longer intervals for sustained breath
       });
     });
   };
