@@ -1,4 +1,4 @@
-export type Language = 'en' | 'es' | 'fr' | 'de' | 'pt' | 'it' | 'ja' | 'zh-CN' | 'zh-TW' | 'ko' | 'th' | 'ru' | 'ar';
+export type Language = 'en' | 'es' | 'fr' | 'de' | 'pt' | 'it' | 'ja' | 'zh-CN' | 'zh-TW' | 'ko' | 'th' | 'ru' | 'ar' | 'hi';
 
 // Word translations for word bank
 export const WORD_TRANSLATIONS: Record<Language, Record<string, string>> = {

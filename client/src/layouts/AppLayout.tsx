@@ -39,6 +39,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
     { code: 'th', name: 'ไทย', flag: '🇹🇭' },
     { code: 'ru', name: 'Русский', flag: '🇷🇺' },
     { code: 'ar', name: 'العربية', flag: '🇸🇦' },
+    { code: 'hi', name: 'हिंदी', flag: '🇮🇳' },
   ];
 
   const ledColors = {
