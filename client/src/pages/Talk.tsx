@@ -14,10 +14,10 @@ import { useTranslations } from "@/hooks/use-translations";
 import { getWordTranslation } from "@/lib/translations";
 
 const SOUND_EFFECTS_EN = [
-  { id: "laugh", labelEn: "Laugh", icon: Laugh, text: "Ha ha, that's so funny!", color: "bg-blue-200 text-blue-700 border-blue-300 hover:bg-blue-300 hover:border-blue-400" },
-  { id: "sigh", labelEn: "Sigh", icon: Meh, text: "Oh well, I see.", color: "bg-blue-200 text-blue-700 border-blue-300 hover:bg-blue-300 hover:border-blue-400" },
-  { id: "giggle", labelEn: "Giggle", icon: Smile, text: "He he, that's nice!", color: "bg-blue-200 text-blue-700 border-blue-300 hover:bg-blue-300 hover:border-blue-400" },
-  { id: "wow", labelEn: "Wow", icon: Heart, text: "Wow, that's amazing!", color: "bg-blue-200 text-blue-700 border-blue-300 hover:bg-blue-300 hover:border-blue-400" },
+  { id: "laugh", labelEn: "Laugh", icon: Laugh, text: "Ha ha ha ha!", color: "bg-blue-200 text-blue-700 border-blue-300 hover:bg-blue-300 hover:border-blue-400" },
+  { id: "sigh", labelEn: "Sigh", icon: Meh, text: "Shhhhhhh... *exhale*", color: "bg-blue-200 text-blue-700 border-blue-300 hover:bg-blue-300 hover:border-blue-400" },
+  { id: "giggle", labelEn: "Giggle", icon: Smile, text: "Tee hee hee!", color: "bg-blue-200 text-blue-700 border-blue-300 hover:bg-blue-300 hover:border-blue-400" },
+  { id: "wow", labelEn: "Wow", icon: Heart, text: "Ooooh! Wow wow!", color: "bg-blue-200 text-blue-700 border-blue-300 hover:bg-blue-300 hover:border-blue-400" },
 ];
 
 // Grammar Words Grid (Articles, Prepositions, Conjunctions, Modals)
