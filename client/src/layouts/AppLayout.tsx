@@ -126,6 +126,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
           </nav>
         </div>
 
+        {/* LED Wearable - Desktop */}
         <div className="px-2 md:px-4">
           <div className="p-4 rounded-xl bg-secondary/50 mb-4 hidden md:block border border-secondary">
             <div className="flex items-center justify-between mb-2">
@@ -155,6 +156,27 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
             </div>
             <p className="text-sm font-medium">LED Matrix: On</p>
           </div>
+
+          {/* LED Wearable - Mobile */}
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="ghost" size="icon" className="w-full h-10 rounded-lg hover:bg-primary/10 md:hidden mb-4 border-2 border-secondary/50">
+                <div className={cn("w-2 h-2 rounded-full animate-pulse transition-colors duration-300", ledColors[ledColor])} />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="start" className="w-40">
+              <div className="px-2 py-1 text-xs font-bold uppercase tracking-wider text-muted-foreground mb-1">LED Wearable</div>
+              <DropdownMenuItem onClick={() => setLedColor('green')}>
+                <div className="w-2 h-2 rounded-full bg-green-500 mr-2" /> Green (Active)
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => setLedColor('yellow')}>
+                <div className="w-2 h-2 rounded-full bg-yellow-500 mr-2" /> Yellow (Standby)
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => setLedColor('red')}>
+                <div className="w-2 h-2 rounded-full bg-red-500 mr-2" /> Red (Busy)
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
           
           <Link href="/">
             <Button variant="ghost" className="w-full justify-start gap-3 text-muted-foreground hover:text-destructive hover:bg-destructive/10">

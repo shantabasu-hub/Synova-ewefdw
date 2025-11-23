@@ -136,11 +136,15 @@ export default function Talk() {
     }, 0);
   };
 
-  const playSoundEffect = (effect: typeof SOUND_EFFECTS[0]) => {
-    speak(effect.text, { 
-      rate: 1.5, 
-      pitch: effect.id === 'laugh' ? 1.5 : effect.id === 'sigh' ? 0.7 : 1.2 
-    });
+  const addSoundEffectToText = (effect: typeof SOUND_EFFECTS[0]) => {
+    const newText = text ? `${text} ${effect.text}` : effect.text;
+    setText(newText);
+    setTimeout(() => {
+      if (textareaRef.current) {
+        textareaRef.current.focus();
+        textareaRef.current.setSelectionRange(newText.length, newText.length);
+      }
+    }, 0);
   };
 
   const handleAddPhrase = () => {
@@ -162,8 +166,9 @@ export default function Talk() {
   return (
     <div className="h-[calc(100vh-2rem)] flex flex-col lg:flex-row gap-4 p-4 md:p-6 max-w-[1600px] mx-auto">
       
-      {/* LEFT COLUMN: Sound Effects & Phrases */}
-      <div className="w-full lg:w-48 flex flex-col gap-4 h-full overflow-hidden">
+      {/* LEFT COLUMN: Sound Effects & Phrases - Scrollable on Mobile */}
+      <ScrollArea className="w-full lg:w-48 flex flex-col gap-4 h-full lg:overflow-hidden rounded-lg lg:rounded-none">
+        <div className="flex flex-col gap-4 h-full pr-4 lg:pr-0">
         {/* Sound Board */}
         <div className="flex-1 bg-card/50 rounded-xl border border-border/50 p-3 flex flex-col gap-2">
           <h3 className="text-xs font-bold uppercase tracking-widest text-muted-foreground mb-1">{t('talk.soundBoard')}</h3>
@@ -176,7 +181,7 @@ export default function Talk() {
                   "h-12 flex flex-col items-center justify-center gap-1 px-2 rounded-lg border transition-all duration-200 hover:scale-[1.02] text-xs",
                   effect.color
                 )}
-                onClick={() => playSoundEffect(effect)}
+                onClick={() => addSoundEffectToText(effect)}
               >
                 <effect.icon className="w-4 h-4" />
                 <span className="text-xs font-serif font-medium">{effect.label}</span>
@@ -196,7 +201,6 @@ export default function Talk() {
                 className="flex items-center gap-2 rounded-lg border border-border/50 hover:border-primary/50 hover:bg-primary/5 transition-all p-2 h-auto text-xs justify-start"
                 onClick={() => {
                   setText(phrase.label);
-                  speak(phrase.label);
                 }}
               >
                 <phrase.icon className="w-4 h-4 text-primary shrink-0" />
@@ -205,7 +209,8 @@ export default function Talk() {
             ))}
           </div>
         </div>
-      </div>
+        </div>
+      </ScrollArea>
 
       {/* RIGHT COLUMN: Main Input Area */}
       <div className="flex-1 flex flex-col gap-3 h-full">
