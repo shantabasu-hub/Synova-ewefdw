@@ -390,7 +390,7 @@ export default function Talk() {
                 : "bg-card text-muted-foreground border-border hover:bg-accent"
             )}
           >
-            <Grid className="w-4 h-4 inline mr-2" /> Grammar
+            <Grid className="w-4 h-4 inline mr-2" /> Word box
           </button>
           <button
             onClick={() => setMobileTab('numbers')}
@@ -463,7 +463,7 @@ export default function Talk() {
             {/* Grammar Words */}
             {mobileTab === 'grammar' && (
               <div className="space-y-4">
-                <h3 className="text-sm font-bold uppercase tracking-widest text-muted-foreground sticky top-0 bg-background py-2">Grammar Essentials</h3>
+                <h3 className="text-sm font-bold uppercase tracking-widest text-muted-foreground sticky top-0 bg-background py-2">Word box</h3>
                 <div className="grid grid-cols-3 gap-2">
                   {MAIN_WORDS_GRID.map((item, idx) => (
                     <button
