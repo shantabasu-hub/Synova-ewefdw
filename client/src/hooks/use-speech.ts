@@ -157,7 +157,7 @@ export function useSpeech() {
           // Determine pause duration based on punctuation or end of sentence
           let pauseAfter = 20;
           if (isPunctuation) {
-            pauseAfter = word.endsWith('?') || word.endsWith('!') ? 120 : 80;
+            pauseAfter = word.endsWith('?') ? 100 : 60; // Shorter pause for exclamation
           } else if (isEndOfSentence) {
             pauseAfter = 80; // Natural pause at end of sentence
           }
@@ -217,6 +217,43 @@ export function useSpeech() {
     window.speechSynthesis.cancel();
     
     const currentSettings = { ...settings, ...overrideSettings };
+    
+    // Check if this is the sigh sound effect
+    const isSigh = typeof window !== 'undefined' && sessionStorage.getItem('nextSoundIsSigh') === 'true';
+    if (isSigh) {
+      sessionStorage.removeItem('nextSoundIsSigh');
+      // Sigh sound: "Haaaaa" with descending pitch, timbre, and volume
+      const sighs = ['Ha', 'aa', 'aa', 'a'];
+      const startPitch = 1.2;
+      const startVolume = 0.9;
+      const startTimbre = 1.8;
+      
+      let delay = 0;
+      sighs.forEach((sound, idx) => {
+        setTimeout(() => {
+          const utterance = new SpeechSynthesisUtterance(sound);
+          // Descending pitch, timbre, and volume
+          const factor = idx / sighs.length;
+          utterance.pitch = startPitch * (1 - factor * 0.5); // Descend from 1.2 to 0.6
+          utterance.volume = Math.max(0.3, startVolume * (1 - factor * 0.6)); // Descend from 0.9 to 0.36
+          utterance.rate = 0.7; // Slower, breathy rate
+          utterance.lang = currentSettings.lang;
+          
+          const voice = voices.find(v => v.lang === currentSettings.lang) || voices[0];
+          if (voice) utterance.voice = voice;
+          
+          if (idx === 0) utterance.onstart = () => setIsSpeaking(true);
+          if (idx === sighs.length - 1) {
+            utterance.onend = () => setIsSpeaking(false);
+            utterance.onerror = () => setIsSpeaking(false);
+          }
+          
+          window.speechSynthesis.speak(utterance);
+        }, delay);
+        delay += 200; // 200ms between each sound for breathy effect
+      });
+      return;
+    }
 
     // Base pitch calculation with timbre
     let basePitch = currentSettings.pitch * (currentSettings.timbre > 1 ? 1 + (currentSettings.timbre - 1) * 0.2 : 1);

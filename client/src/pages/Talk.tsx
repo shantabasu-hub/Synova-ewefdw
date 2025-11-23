@@ -15,7 +15,7 @@ import { getWordTranslation } from "@/lib/translations";
 
 const SOUND_EFFECTS_EN = [
   { id: "laugh", labelEn: "Laugh", icon: Laugh, text: "Ha ha ha ha!", color: "bg-blue-200 text-blue-700 border-blue-300 hover:bg-blue-300 hover:border-blue-400" },
-  { id: "sigh", labelEn: "Sigh", icon: Meh, text: "Shhhhhhh... *exhale*", color: "bg-blue-200 text-blue-700 border-blue-300 hover:bg-blue-300 hover:border-blue-400" },
+  { id: "sigh", labelEn: "Sigh", icon: Meh, text: "Haaaaa", color: "bg-blue-200 text-blue-700 border-blue-300 hover:bg-blue-300 hover:border-blue-400" },
   { id: "giggle", labelEn: "Giggle", icon: Smile, text: "Tee hee hee!", color: "bg-blue-200 text-blue-700 border-blue-300 hover:bg-blue-300 hover:border-blue-400" },
   { id: "wow", labelEn: "Wow", icon: Heart, text: "Ooooh! Wow wow!", color: "bg-blue-200 text-blue-700 border-blue-300 hover:bg-blue-300 hover:border-blue-400" },
 ];
@@ -137,7 +137,24 @@ export default function Talk() {
   };
 
   const addSoundEffectToText = (effect: typeof SOUND_EFFECTS[0]) => {
-    const newText = text ? `${text} ${effect.text}` : effect.text;
+    let effectText = effect.text;
+    
+    // Special handling for sigh - add custom pitch/rate settings
+    if (effect.id === 'sigh') {
+      const newText = text ? `${text} ${effectText}` : effectText;
+      setText(newText);
+      setTimeout(() => {
+        if (textareaRef.current) {
+          textareaRef.current.focus();
+          textareaRef.current.setSelectionRange(newText.length, newText.length);
+        }
+      }, 0);
+      // Store sigh flag for special processing
+      sessionStorage.setItem('nextSoundIsSigh', 'true');
+      return;
+    }
+    
+    const newText = text ? `${text} ${effectText}` : effectText;
     setText(newText);
     setTimeout(() => {
       if (textareaRef.current) {
