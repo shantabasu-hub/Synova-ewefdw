@@ -15,6 +15,14 @@ export default function EchoSync() {
   const { settings, setSettings, speak, isSpeaking, applyPreset } = useSpeech();
   const { t } = useTranslations();
   const [previewText, setPreviewText] = useState("Hello! This is how I sound.");
+  
+  const EMOTION_OPTIONS = [
+    { id: 'joy' as const, label: '😊 Joy', desc: 'Bright and uplifting' },
+    { id: 'sadness' as const, label: '😢 Sadness', desc: 'Gentle and soft' },
+    { id: 'anger' as const, label: '😠 Anger', desc: 'Sharp and intense' },
+    { id: 'calm' as const, label: '😌 Calm', desc: 'Smooth and serene' },
+    { id: 'surprise' as const, label: '😲 Surprise', desc: 'Dynamic and energetic' },
+  ];
 
   const PRESET_OPTIONS: { id: VoicePreset; label: string; icon: any; desc: string }[] = [
     { id: 'natural', label: t('echosync.natural'), icon: Radio, desc: 'Balanced and clear' },
@@ -60,6 +68,7 @@ export default function EchoSync() {
         <div className="md:col-span-8 space-y-6">
           
           {/* Voice Personalities Grid */}
+          {/* Voice Personalities Grid */}
           <Card className="border-border/50 bg-card/50 backdrop-blur-sm">
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
@@ -87,6 +96,65 @@ export default function EchoSync() {
                     </div>
                   </button>
                 ))}
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Emotional Expression - Natural Variation */}
+          <Card className="border-border/50 bg-card/50 backdrop-blur-sm">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Heart className="w-5 h-5 text-primary" />
+                Emotional Expression
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <p className="text-sm text-muted-foreground">Add natural pitch and speed variations to make speech more expressive and human-like.</p>
+              
+              {/* Emotion Selector */}
+              <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+                {EMOTION_OPTIONS.map((emotion) => (
+                  <button
+                    key={emotion.id}
+                    onClick={() => setSettings(s => ({ ...s, emotion: emotion.id }))}
+                    className={cn(
+                      "flex flex-col items-center justify-center gap-2 p-3 rounded-lg border-2 transition-all text-xs text-center",
+                      settings.emotion === emotion.id
+                        ? "border-primary bg-primary/10 text-foreground shadow-sm"
+                        : "border-border bg-card/50 text-muted-foreground hover:border-primary/30"
+                    )}
+                  >
+                    <span className="text-xl">{emotion.label.split(' ')[0]}</span>
+                    <div>
+                      <div className="font-semibold">{emotion.label.split(' ').slice(1).join(' ')}</div>
+                      <div className="text-xs opacity-70">{emotion.desc}</div>
+                    </div>
+                  </button>
+                ))}
+              </div>
+
+              {/* Natural Variation Toggle */}
+              <div className="flex items-center justify-between p-3 rounded-lg bg-background/50 border border-border/50">
+                <div>
+                  <p className="font-semibold text-sm">Natural Variation</p>
+                  <p className="text-xs text-muted-foreground">Adds pitch jitter & rhythm variation</p>
+                </div>
+                <input 
+                  type="checkbox" 
+                  checked={settings.naturalVariation !== false}
+                  onChange={(e) => setSettings(s => ({ ...s, naturalVariation: e.target.checked }))}
+                  className="w-5 h-5 rounded cursor-pointer accent-primary"
+                />
+              </div>
+
+              {/* Info Box */}
+              <div className="p-3 rounded-lg bg-primary/5 border border-primary/20 text-xs text-muted-foreground space-y-2">
+                <p><strong>🎯 How it works:</strong></p>
+                <p>• <strong>Joy:</strong> Bright pitch with uplifting rhythm</p>
+                <p>• <strong>Sadness:</strong> Gentle pace with soft emphasis</p>
+                <p>• <strong>Anger:</strong> Sharp variation with intense delivery</p>
+                <p>• <strong>Calm:</strong> Smooth, minimal variation</p>
+                <p>• <strong>Surprise:</strong> Dynamic, unexpected inflections</p>
               </div>
             </CardContent>
           </Card>
