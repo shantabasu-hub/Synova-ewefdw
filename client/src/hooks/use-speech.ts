@@ -210,19 +210,16 @@ export function useSpeech() {
     };
   }, []);
 
-  // Speak with advanced prosody and modulation
-  const speak = useCallback((text: string, overrideSettings?: Partial<VoiceSettings>) => {
-    if (!text) return;
-    
-    window.speechSynthesis.cancel();
-    
-    const currentSettings = { ...settings, ...overrideSettings };
-    
-    // Check if this is the sigh sound effect
-    const isSigh = typeof window !== 'undefined' && sessionStorage.getItem('nextSoundIsSigh') === 'true';
-    if (isSigh) {
-      sessionStorage.removeItem('nextSoundIsSigh');
-      // Sigh sound: "Haaaaa" with ascending pitch, descending timbre/volume
+  // SSML-like tag patterns for audio effects
+  interface AudioEffect {
+    pattern: RegExp;
+    name: string;
+    audioHandler: (lang: string, voice?: SpeechSynthesisVoice) => Promise<void>;
+  }
+
+  // Create realistic sigh effect
+  const createSighEffect = (lang: string, voice?: SpeechSynthesisVoice) => {
+    return new Promise<void>((resolve) => {
       const segments = ['Ha', 'aa', 'aa', 'aaa', 'a'];
       const startPitch = 0.8;
       const startVolume = 0.85;
@@ -231,26 +228,57 @@ export function useSpeech() {
       segments.forEach((sound, idx) => {
         setTimeout(() => {
           const utterance = new SpeechSynthesisUtterance(sound);
-          // Ascending pitch, descending volume and timbre
           const factor = idx / (segments.length - 1);
-          utterance.pitch = startPitch * (1 + factor * 0.6); // Ascend from 0.8 to 1.28
-          utterance.volume = Math.max(0.3, startVolume * (1 - factor * 0.5)); // Descend from 0.85 to 0.425
-          utterance.rate = 1.0; // Normal speed
-          utterance.lang = currentSettings.lang;
-          
-          const voice = voices.find(v => v.lang === currentSettings.lang) || voices[0];
+          utterance.pitch = startPitch * (1 + factor * 0.6);
+          utterance.volume = Math.max(0.3, startVolume * (1 - factor * 0.5));
+          utterance.rate = 1.0;
+          utterance.lang = lang;
           if (voice) utterance.voice = voice;
           
-          if (idx === 0) utterance.onstart = () => setIsSpeaking(true);
           if (idx === segments.length - 1) {
-            utterance.onend = () => setIsSpeaking(false);
-            utterance.onerror = () => setIsSpeaking(false);
+            utterance.onend = () => resolve();
+            utterance.onerror = () => resolve();
           }
           
           window.speechSynthesis.speak(utterance);
         }, delay);
-        delay += 60; // 60ms between each segment for fast, smooth progression
+        delay += 60;
       });
+    });
+  };
+
+  // Create breath effect
+  const createBreathEffect = (lang: string, voice?: SpeechSynthesisVoice) => {
+    return new Promise<void>((resolve) => {
+      const utterance = new SpeechSynthesisUtterance('hhh');
+      utterance.pitch = 1.0;
+      utterance.volume = 0.4;
+      utterance.rate = 0.6;
+      utterance.lang = lang;
+      if (voice) utterance.voice = voice;
+      utterance.onend = () => resolve();
+      utterance.onerror = () => resolve();
+      window.speechSynthesis.speak(utterance);
+    });
+  };
+
+
+  // Speak with advanced prosody and modulation
+  const speak = useCallback((text: string, overrideSettings?: Partial<VoiceSettings>) => {
+    if (!text) return;
+    
+    window.speechSynthesis.cancel();
+    
+    const currentSettings = { ...settings, ...overrideSettings };
+    
+    // Check if this is the sigh sound effect from the sound button
+    const isSigh = typeof window !== 'undefined' && sessionStorage.getItem('nextSoundIsSigh') === 'true';
+    if (isSigh) {
+      sessionStorage.removeItem('nextSoundIsSigh');
+      createSighEffect(currentSettings.lang, voices.find(v => v.lang === currentSettings.lang) || voices[0]).then(() => {
+        setIsSpeaking(false);
+      });
+      setIsSpeaking(true);
       return;
     }
 
@@ -265,6 +293,73 @@ export function useSpeech() {
       basePitch = variation.pitch;
       baseRate = variation.rate;
       baseVolume = Math.min(1, baseVolume * variation.volumeMultiplier);
+    }
+
+    // Check for SSML-like tags
+    const tagRegex = /\[(sighs?|breathes?)\]|<(sigh|breath)\s*\/?>/gi;
+    if (tagRegex.test(text)) {
+      // Process text with tags
+      const voice = voices.find(v => v.lang === currentSettings.lang) || voices[0];
+      const parts: Array<{ type: 'text' | 'effect'; content: string }> = [];
+      
+      const textWithMarkers = text
+        .replace(/\[sighs?\]/gi, '|SIGH|')
+        .replace(/\[breathes?\]/gi, '|BREATH|')
+        .replace(/<sigh\s*\/?>/gi, '|SIGH|')
+        .replace(/<breath\s*\/?>/gi, '|BREATH|');
+
+      const segments = textWithMarkers.split(/([\|][A-Z]+[\|])/);
+      
+      segments.forEach(segment => {
+        if (segment === '|SIGH|') {
+          parts.push({ type: 'effect', content: 'sigh' });
+        } else if (segment === '|BREATH|') {
+          parts.push({ type: 'effect', content: 'breath' });
+        } else if (segment.trim()) {
+          parts.push({ type: 'text', content: segment });
+        }
+      });
+
+      // Execute sequentially with async/await simulation
+      let delay = 0;
+      let hasStarted = false;
+
+      parts.forEach((part, partIdx) => {
+        if (part.type === 'effect') {
+          setTimeout(() => {
+            if (part.content === 'sigh') {
+              createSighEffect(currentSettings.lang, voice);
+            } else if (part.content === 'breath') {
+              createBreathEffect(currentSettings.lang, voice);
+            }
+          }, delay);
+          delay += 400; // Effect duration
+        } else {
+          setTimeout(() => {
+            const utterance = new SpeechSynthesisUtterance(part.content);
+            utterance.pitch = basePitch;
+            utterance.rate = baseRate;
+            utterance.volume = baseVolume;
+            utterance.lang = currentSettings.lang;
+            if (voice) utterance.voice = voice;
+            
+            if (!hasStarted) {
+              utterance.onstart = () => setIsSpeaking(true);
+              hasStarted = true;
+            }
+            if (partIdx === parts.length - 1) {
+              utterance.onend = () => setIsSpeaking(false);
+              utterance.onerror = () => setIsSpeaking(false);
+            }
+            
+            window.speechSynthesis.speak(utterance);
+          }, delay);
+          
+          const estimatedDuration = (part.content.split(' ').length * 150) / baseRate;
+          delay += estimatedDuration + 50;
+        }
+      });
+      return;
     }
 
     // Parse into phrases for prosody control if enabled
