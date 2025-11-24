@@ -666,9 +666,9 @@ export function useSpeech() {
   const createShockEffect = (lang: string, voice?: SpeechSynthesisVoice) => {
     return new Promise<void>((resolve) => {
       const utterance = new SpeechSynthesisUtterance("Oh!");
-      utterance.pitch = 1.6; // Higher pitch for surprise
+      utterance.pitch = 2.2; // Very high pitch for dramatic surprise
       utterance.volume = 1.0; // Max volume
-      utterance.rate = 1.2; // Normal to slightly fast
+      utterance.rate = 0.9; // Slightly slower for impact
       utterance.lang = lang;
       if (voice) utterance.voice = voice;
       
