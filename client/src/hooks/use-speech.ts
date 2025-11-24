@@ -662,33 +662,19 @@ export function useSpeech() {
     });
   };
 
-  // Create shock effect - "Ooooh!" with increasing pitch
+  // Create shock effect - simple "Oh!" exclamation
   const createShockEffect = (lang: string, voice?: SpeechSynthesisVoice) => {
     return new Promise<void>((resolve) => {
-      const segments = ["Ooo", "oooh"];
-      const startPitch = 0.8;
-
-      let delay = 0;
-      segments.forEach((sound, idx) => {
-        setTimeout(() => {
-          const utterance = new SpeechSynthesisUtterance(sound);
-          const factor = idx / (segments.length - 1);
-          // Pitch increases significantly from low to high
-          utterance.pitch = startPitch + factor * 1.5; // Climbs from 0.8 to 2.3
-          utterance.volume = 0.8 + factor * 0.2; // Volume increases slightly
-          utterance.rate = 0.8; // Steady, drawn-out pace
-          utterance.lang = lang;
-          if (voice) utterance.voice = voice;
-
-          if (idx === segments.length - 1) {
-            utterance.onend = () => resolve();
-            utterance.onerror = () => resolve();
-          }
-
-          window.speechSynthesis.speak(utterance);
-        }, delay);
-        delay += 200;
-      });
+      const utterance = new SpeechSynthesisUtterance("Oh!");
+      utterance.pitch = 1.6; // Higher pitch for surprise
+      utterance.volume = 1.0; // Max volume
+      utterance.rate = 1.2; // Normal to slightly fast
+      utterance.lang = lang;
+      if (voice) utterance.voice = voice;
+      
+      utterance.onend = () => resolve();
+      utterance.onerror = () => resolve();
+      window.speechSynthesis.speak(utterance);
     });
   };
 

@@ -52,11 +52,11 @@
   --radius: 1rem; /* Friendlier, larger radius */
 
   /* Dark Blue Background */
-  --background: 210 60% 88%;
+  --background: 210 60% 72%;
   --foreground: 210 20% 15%;
 
   /* Blue-tinted Card */
-  --card: 210 50% 95%;
+  --card: 210 50% 82%;
   --card-foreground: 210 20% 15%;
 
   --popover: 40 20% 99%;
