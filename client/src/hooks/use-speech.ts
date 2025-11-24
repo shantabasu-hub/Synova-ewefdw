@@ -515,6 +515,21 @@ export function useSpeech() {
     });
   };
 
+  // Create gasp effect - sharp intake of breath
+  const createGaspEffect = (lang: string, voice?: SpeechSynthesisVoice) => {
+    return new Promise<void>((resolve) => {
+      const utterance = new SpeechSynthesisUtterance('Ah');
+      utterance.pitch = 1.5; // Higher pitch for surprise
+      utterance.volume = 1.0; // Max volume for sharp gasp
+      utterance.rate = 2.5; // Very fast intake
+      utterance.lang = lang;
+      if (voice) utterance.voice = voice;
+      utterance.onend = () => resolve();
+      utterance.onerror = () => resolve();
+      window.speechSynthesis.speak(utterance);
+    });
+  };
+
   // Create wow effect - single "Wow!" exclamation
   const createWowEffect = (lang: string, voice?: SpeechSynthesisVoice) => {
     return new Promise<void>((resolve) => {
@@ -540,11 +555,22 @@ export function useSpeech() {
     
     const currentSettings = { ...settings, ...overrideSettings };
     
-    // Check if this is the sigh sound effect from the sound button
+    // Check if this is a sound effect from the sound button
     const isSigh = typeof window !== 'undefined' && sessionStorage.getItem('nextSoundIsSigh') === 'true';
+    const isGasp = typeof window !== 'undefined' && sessionStorage.getItem('nextSoundIsGasp') === 'true';
+    
     if (isSigh) {
       sessionStorage.removeItem('nextSoundIsSigh');
       createSighEffect(currentSettings.lang, voices.find(v => v.lang === currentSettings.lang) || voices[0]).then(() => {
+        setIsSpeaking(false);
+      });
+      setIsSpeaking(true);
+      return;
+    }
+    
+    if (isGasp) {
+      sessionStorage.removeItem('nextSoundIsGasp');
+      createGaspEffect(currentSettings.lang, voices.find(v => v.lang === currentSettings.lang) || voices[0]).then(() => {
         setIsSpeaking(false);
       });
       setIsSpeaking(true);
@@ -566,7 +592,7 @@ export function useSpeech() {
 
     // Check for SSML with prosody, breaks, and audio
     const hasSSML = /<prosody|<break|<speak|<audio/i.test(text);
-    const hasSoundEffects = /\[(sighs?|breathes?|wow)\]|<(sigh|breath|wow)\s*\/?>/gi.test(text);
+    const hasSoundEffects = /\[(sighs?|gasps?|breathes?|wow)\]|<(sigh|gasp|breath|wow)\s*\/?>/gi.test(text);
     
     if (hasSSML || hasSoundEffects) {
       const voice = voices.find(v => v.lang === currentSettings.lang) || voices[0];
@@ -639,9 +665,11 @@ export function useSpeech() {
       
       const textWithMarkers = text
         .replace(/\[sighs?\]/gi, '|SIGH|')
+        .replace(/\[gasps?\]/gi, '|GASP|')
         .replace(/\[breathes?\]/gi, '|BREATH|')
         .replace(/\[wow\]/gi, '|WOW|')
         .replace(/<sigh\s*\/?>/gi, '|SIGH|')
+        .replace(/<gasp\s*\/?>/gi, '|GASP|')
         .replace(/<breath\s*\/?>/gi, '|BREATH|')
         .replace(/<wow\s*\/?>/gi, '|WOW|');
 
@@ -650,6 +678,8 @@ export function useSpeech() {
       segments.forEach(segment => {
         if (segment === '|SIGH|') {
           parts.push({ type: 'effect', content: 'sigh' });
+        } else if (segment === '|GASP|') {
+          parts.push({ type: 'effect', content: 'gasp' });
         } else if (segment === '|BREATH|') {
           parts.push({ type: 'effect', content: 'breath' });
         } else if (segment === '|WOW|') {
@@ -664,6 +694,8 @@ export function useSpeech() {
           setTimeout(() => {
             if (part.content === 'sigh') {
               createSighEffect(currentSettings.lang, voice);
+            } else if (part.content === 'gasp') {
+              createGaspEffect(currentSettings.lang, voice);
             } else if (part.content === 'breath') {
               createBreathEffect(currentSettings.lang, voice);
             } else if (part.content === 'wow') {

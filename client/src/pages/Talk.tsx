@@ -139,9 +139,9 @@ export default function Talk() {
   const addSoundEffectToText = (effect: typeof SOUND_EFFECTS[0]) => {
     let effectText = effect.text;
     
-    // Special handling for sigh - add custom pitch/rate settings
-    if (effect.id === 'sigh') {
-      const newText = text ? `${text} ${effectText}` : effectText;
+    // Special handling for gasp - actual sound effect, not text
+    if (effect.id === 'gasp') {
+      const newText = text ? `${text} [gasp]` : '[gasp]';
       setText(newText);
       setTimeout(() => {
         if (textareaRef.current) {
@@ -149,8 +149,8 @@ export default function Talk() {
           textareaRef.current.setSelectionRange(newText.length, newText.length);
         }
       }, 0);
-      // Store sigh flag for special processing
-      sessionStorage.setItem('nextSoundIsSigh', 'true');
+      // Store gasp flag for special processing
+      sessionStorage.setItem('nextSoundIsGasp', 'true');
       return;
     }
     
