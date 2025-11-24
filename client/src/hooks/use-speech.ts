@@ -597,47 +597,40 @@ export function useSpeech() {
   }
 
   // Create realistic sigh effect - man breathing out
-          // Create realistic sigh effect - man breathing out
-          const createSighEffect = (lang: string, voice?: SpeechSynthesisVoice) => {
-            return new Promise<void>((resolve) => {
-              // Segments of the sigh, from stronger to softer
-              const segments = ['haa', 'aa', 'h'];
-              const startPitch = 0.6;   // lower male-ish pitch
-              const startVolume = 0.8;
+  const createSighEffect = (lang: string, voice?: SpeechSynthesisVoice) => {
+    return new Promise<void>((resolve) => {
+      // Segments of the sigh, from stronger to softer
+      const segments = ['haa', 'aa', 'h'];
+      const startPitch = 0.6;   // lower male-ish pitch
+      const startVolume = 0.8;
 
-              let delay = 0;
-              segments.forEach((sound, idx) => {
-                setTimeout(() => {
-                  const u = new SpeechSynthesisUtterance(sound);
-                  const t = segments.length > 1 ? idx / (segments.length - 1) : 0;
+      let delay = 0;
+      segments.forEach((sound, idx) => {
+        setTimeout(() => {
+          const u = new SpeechSynthesisUtterance(sound);
+          const t = segments.length > 1 ? idx / (segments.length - 1) : 0;
 
-                  // Pitch slowly drops as air runs out
-                  u.pitch = startPitch - t * 0.25;
-                  // Volume fades out
-                  u.volume = Math.max(0.15, startVolume * (1 - t * 0.8));
-                  // A bit slow and breathy
-                  u.rate = 0.7;
-                  u.lang = lang;
-                  if (voice) u.voice = voice;
+          // Pitch slowly drops as air runs out
+          u.pitch = startPitch - t * 0.25;
+          // Volume fades out
+          u.volume = Math.max(0.15, startVolume * (1 - t * 0.8));
+          // A bit slow and breathy
+          u.rate = 0.7;
+          u.lang = lang;
+          if (voice) u.voice = voice;
 
-                  if (idx === segments.length - 1) {
-                    u.onend = () => resolve();
-                    u.onerror = () => resolve();
-                  }
+          if (idx === segments.length - 1) {
+            u.onend = () => resolve();
+            u.onerror = () => resolve();
+          }
 
-                  window.speechSynthesis.speak(u);
-                }, delay);
-
-                delay += 220; // time between segments
-              });
-            });
-          };
-
-          window.speechSynthesis.speak(utterance);
+          window.speechSynthesis.speak(u);
         }, delay);
-        delay += 200; // Sustained exhale intervals
+
+        delay += 220; // time between segments
       });
     });
+  };
   };
 
   // Create breath effect
@@ -656,25 +649,19 @@ export function useSpeech() {
   };
 
   // Create gasp effect - sharp intake of breath
-// Create gasp effect - sharp intake of breath
-const createGaspEffect = (lang: string, voice?: SpeechSynthesisVoice) => {
-  return new Promise<void>((resolve) => {
-    const u = new SpeechSynthesisUtterance('ah');
-
-    // Higher, sudden pitch for surprise
-    u.pitch = 1.8;
-    // Full volume, quick
-    u.volume = 1.0;
-    u.rate = 2.1; // very fast, like an inhale
-    u.lang = lang;
-    if (voice) u.voice = voice;
-
-    u.onend = () => resolve();
-    u.onerror = () => resolve();
-
-    window.speechSynthesis.speak(u);
-  });
-};
+  const createGaspEffect = (lang: string, voice?: SpeechSynthesisVoice) => {
+    return new Promise<void>((resolve) => {
+      const u = new SpeechSynthesisUtterance('Ah');
+      u.pitch = 1.5; // Higher pitch for surprise
+      u.volume = 1.0; // Max volume for sharp gasp
+      u.rate = 2.5; // Very fast intake
+      u.lang = lang;
+      if (voice) u.voice = voice;
+      u.onend = () => resolve();
+      u.onerror = () => resolve();
+      window.speechSynthesis.speak(u);
+    });
+  };
 
   // Create shock effect - "Ooooh!" with increasing pitch
   const createShockEffect = (lang: string, voice?: SpeechSynthesisVoice) => {
