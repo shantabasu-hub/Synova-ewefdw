@@ -631,7 +631,6 @@ export function useSpeech() {
       });
     });
   };
-  };
 
   // Create breath effect
   const createBreathEffect = (lang: string, voice?: SpeechSynthesisVoice) => {
