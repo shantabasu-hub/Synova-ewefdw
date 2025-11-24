@@ -17,7 +17,7 @@ const SOUND_EFFECTS_EN = [
   { id: "laugh", labelEn: "Laugh", icon: Laugh, text: "Ha ha ha ha!", color: "bg-blue-200 text-blue-700 border-blue-300 hover:bg-blue-300 hover:border-blue-400" },
   { id: "gasp", labelEn: "Gasp", icon: Meh, text: "Gasp!", color: "bg-blue-200 text-blue-700 border-blue-300 hover:bg-blue-300 hover:border-blue-400" },
   { id: "giggle", labelEn: "Giggle", icon: Smile, text: "Tee hee hee!", color: "bg-blue-200 text-blue-700 border-blue-300 hover:bg-blue-300 hover:border-blue-400" },
-  { id: "wow", labelEn: "Wow", icon: Heart, text: "Ooooh! Wow wow!", color: "bg-blue-200 text-blue-700 border-blue-300 hover:bg-blue-300 hover:border-blue-400" },
+  { id: "shock", labelEn: "Shock", icon: Heart, text: "Ooooh! Shock!", color: "bg-blue-200 text-blue-700 border-blue-300 hover:bg-blue-300 hover:border-blue-400" },
 ];
 
 // Grammar Words Grid (Articles, Prepositions, Conjunctions, Modals)

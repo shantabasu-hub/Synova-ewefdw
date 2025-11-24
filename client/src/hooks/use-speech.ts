@@ -530,19 +530,33 @@ export function useSpeech() {
     });
   };
 
-  // Create wow effect - single "Wow!" exclamation
-  const createWowEffect = (lang: string, voice?: SpeechSynthesisVoice) => {
+  // Create shock effect - "Ooooh!" with increasing pitch
+  const createShockEffect = (lang: string, voice?: SpeechSynthesisVoice) => {
     return new Promise<void>((resolve) => {
-      const utterance = new SpeechSynthesisUtterance('Wow!');
-      utterance.pitch = 1.8; // Higher pitch for excitement
-      utterance.volume = 1.0; // Max volume
-      utterance.rate = 0.9; // Slightly slower for impact
-      utterance.lang = lang;
-      if (voice) utterance.voice = voice;
+      const segments = ['Ooo', 'oooh'];
+      const startPitch = 0.8;
       
-      utterance.onend = () => resolve();
-      utterance.onerror = () => resolve();
-      window.speechSynthesis.speak(utterance);
+      let delay = 0;
+      segments.forEach((sound, idx) => {
+        setTimeout(() => {
+          const utterance = new SpeechSynthesisUtterance(sound);
+          const factor = idx / (segments.length - 1);
+          // Pitch increases significantly from low to high
+          utterance.pitch = startPitch + factor * 1.5; // Climbs from 0.8 to 2.3
+          utterance.volume = 0.8 + factor * 0.2; // Volume increases slightly
+          utterance.rate = 0.8; // Steady, drawn-out pace
+          utterance.lang = lang;
+          if (voice) utterance.voice = voice;
+          
+          if (idx === segments.length - 1) {
+            utterance.onend = () => resolve();
+            utterance.onerror = () => resolve();
+          }
+          
+          window.speechSynthesis.speak(utterance);
+        }, delay);
+        delay += 200;
+      });
     });
   };
 
@@ -592,7 +606,7 @@ export function useSpeech() {
 
     // Check for SSML with prosody, breaks, and audio
     const hasSSML = /<prosody|<break|<speak|<audio/i.test(text);
-    const hasSoundEffects = /\[(sighs?|gasps?|breathes?|wow)\]|<(sigh|gasp|breath|wow)\s*\/?>/gi.test(text);
+    const hasSoundEffects = /\[(sighs?|gasps?|breathes?|shocks?)\]|<(sigh|gasp|breath|shock)\s*\/?>/gi.test(text);
     
     if (hasSSML || hasSoundEffects) {
       const voice = voices.find(v => v.lang === currentSettings.lang) || voices[0];
@@ -667,11 +681,11 @@ export function useSpeech() {
         .replace(/\[sighs?\]/gi, '|SIGH|')
         .replace(/\[gasps?\]/gi, '|GASP|')
         .replace(/\[breathes?\]/gi, '|BREATH|')
-        .replace(/\[wow\]/gi, '|WOW|')
+        .replace(/\[shocks?\]/gi, '|SHOCK|')
         .replace(/<sigh\s*\/?>/gi, '|SIGH|')
         .replace(/<gasp\s*\/?>/gi, '|GASP|')
         .replace(/<breath\s*\/?>/gi, '|BREATH|')
-        .replace(/<wow\s*\/?>/gi, '|WOW|');
+        .replace(/<shock\s*\/?>/gi, '|SHOCK|');
 
       const segments = textWithMarkers.split(/([\|][A-Z]+[\|])/);
       
@@ -682,8 +696,8 @@ export function useSpeech() {
           parts.push({ type: 'effect', content: 'gasp' });
         } else if (segment === '|BREATH|') {
           parts.push({ type: 'effect', content: 'breath' });
-        } else if (segment === '|WOW|') {
-          parts.push({ type: 'effect', content: 'wow' });
+        } else if (segment === '|SHOCK|') {
+          parts.push({ type: 'effect', content: 'shock' });
         } else if (segment.trim()) {
           parts.push({ type: 'text', content: segment });
         }
@@ -698,8 +712,8 @@ export function useSpeech() {
               createGaspEffect(currentSettings.lang, voice);
             } else if (part.content === 'breath') {
               createBreathEffect(currentSettings.lang, voice);
-            } else if (part.content === 'wow') {
-              createWowEffect(currentSettings.lang, voice);
+            } else if (part.content === 'shock') {
+              createShockEffect(currentSettings.lang, voice);
             }
           }, delay);
           delay += 400;
